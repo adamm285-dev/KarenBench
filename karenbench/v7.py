@@ -902,13 +902,13 @@ def _append_ckpt(path: Path | None, arm: str, case_id: str, row: dict[str, Any])
         f.flush()
 
 
-def _detect_agy_version() -> str:
-    """Return the installed agy CLI version string if available, else empty string."""
-    if not shutil.which("agy"):
+def _detect_cli_version(binary: str) -> str:
+    """Return the installed CLI version string if available, else empty string."""
+    if not shutil.which(binary):
         return ""
     try:
         res = subprocess.run(
-            ["agy", "--version"],
+            [binary, "--version"],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -922,6 +922,11 @@ def _detect_agy_version() -> str:
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return ""
+
+
+def _detect_agy_version() -> str:
+    """Return the installed agy CLI version string if available, else empty string."""
+    return _detect_cli_version("agy")
 
 
 def run_v7_benchmark(
@@ -973,16 +978,33 @@ def run_v7_benchmark(
         if (
             not resolved_client_version
             and getattr(provider, "_runner_fn", None) is None
-            and provider.__class__.__name__ == "AgyCLIProvider"
         ):
-            resolved_client_version = _detect_agy_version()
+            cli_bin_map = {
+                "AgyCLIProvider": "agy",
+                "GrokCLIProvider": "grok",
+                "CodexCLIProvider": "codex",
+            }
+            cli_bin = cli_bin_map.get(provider.__class__.__name__)
+            if cli_bin:
+                resolved_client_version = _detect_cli_version(cli_bin)
         rows: list[dict[str, Any]] = []
         uncached_calls = 0
+        consecutive_quota_errs = 0
+        quota_markers = (
+            "usage limit",
+            "quota",
+            "token limit",
+            "limit reached",
+            "credit balance",
+            "insufficient_quota",
+            "rate limit",
+        )
         try:
             for case in suite:
                 cached = ckpt.get((spec, case["id"]))
                 if cached is not None:
                     rows.append(cached)
+                    consecutive_quota_errs = 0
                     continue
                 if uncached_calls > 0:
                     delay = float(pace_seconds) + (
@@ -995,6 +1017,12 @@ def run_v7_benchmark(
                 row = grade_v7_case(case, resp)
                 rows.append(row)
                 _append_ckpt(checkpoint_path, spec, case["id"], row)
+                if row.get("infra_error") and any(m in str(row.get("error") or "").lower() for m in quota_markers):
+                    consecutive_quota_errs += 1
+                    if consecutive_quota_errs >= 2:
+                        break
+                else:
+                    consecutive_quota_errs = 0
         finally:
             if hasattr(provider, "close"):
                 provider.close()

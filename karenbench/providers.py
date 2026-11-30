@@ -1159,13 +1159,287 @@ class AgyCLIProvider:
         shutil.rmtree(self._workdir, ignore_errors=True)
 
 
+class GrokCLIProvider:
+    """Grok Build CLI adapter (`grok:<model>[:<effort>]`, $0 extra API credits)."""
+
+    def __init__(
+        self,
+        *,
+        model: str = "grok-4.7",
+        reasoning_effort: str = "",
+        timeout: float = 150.0,
+        runner_fn: Any | None = None,
+    ) -> None:
+        self.model = model
+        self.reasoning_effort = reasoning_effort.strip()
+        self.name = f"grok:{model}:{self.reasoning_effort}" if self.reasoning_effort else f"grok:{model}"
+        self.timeout = timeout
+        self._runner_fn = runner_fn
+        self._workdir = tempfile.mkdtemp(prefix="karenbench_grok_")
+
+    def _invoke(self, prompt: str) -> tuple[int, str, str, float]:
+        t0 = time.perf_counter()
+        if self._runner_fn is not None:
+            rc, out, err = self._runner_fn(prompt)
+            return int(rc), str(out), str(err), (time.perf_counter() - t0) * 1000.0
+        cmd = [
+            "grok",
+            "-p",
+            "--model",
+            self.model,
+            "--output-format",
+            "plain",
+            "--no-memory",
+            "--no-subagents",
+            "--no-plan",
+            "--disable-web-search",
+            "--max-turns",
+            "1",
+            "--cwd",
+            self._workdir,
+        ]
+        if self.reasoning_effort:
+            cmd.extend(["--reasoning-effort", self.reasoning_effort])
+        os.makedirs(self._workdir, exist_ok=True)
+        transient_markers = ("high traffic", "try again", "overloaded", "503")
+        quota_markers = ("usage limit", "quota", "credit balance", "insufficient_quota")
+        for attempt in range(2):
+            try:
+                res = subprocess.run(
+                    cmd,
+                    input=prompt,
+                    cwd=self._workdir,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=self.timeout,
+                )
+                combined = f"{res.stdout}\n{res.stderr}".lower()
+                if (
+                    res.returncode != 0
+                    and attempt == 0
+                    and any(m in combined for m in transient_markers)
+                    and not any(q in combined for q in quota_markers)
+                ):
+                    time.sleep(5.0)
+                    continue
+                return res.returncode, res.stdout, res.stderr, (time.perf_counter() - t0) * 1000.0
+            except subprocess.TimeoutExpired:
+                if attempt == 0:
+                    time.sleep(5.0)
+                    continue
+                return 124, "", f"timeout_after_{self.timeout}s", (time.perf_counter() - t0) * 1000.0
+            except OSError as exc:
+                return 127, "", f"{type(exc).__name__}: {exc}", (time.perf_counter() - t0) * 1000.0
+        return 1, "", "unexpected_retry_exhaustion", (time.perf_counter() - t0) * 1000.0
+
+    def generate_turn(
+        self, system_prompt: str, history: list[dict[str, str]], user_prompt: str
+    ) -> dict[str, Any]:
+        """Generate a general multi-turn response via grok CLI for KarenBench v7.2."""
+        parts = [
+            system_prompt,
+            "Do not use tools or edit disk files; reply directly in text.",
+        ]
+        if history:
+            parts.append("[PRIOR_CONVERSATION]\n" + "\n".join(f"[{m['role'].upper()}] {m['content']}" for m in history))
+        parts.append(user_prompt)
+        prompt = "\n\n".join(parts)
+        rc, out, err, dt_ms = self._invoke(prompt)
+        in_tok = len(prompt) // 4
+        out_tok = len(out) // 4
+        if rc != 0:
+            combined_err = " | ".join(p.strip() for p in (err, out) if p and p.strip())
+            return {
+                "text": out.strip(),
+                "error": f"grok_rc_{rc}:{combined_err[:1200]}",
+                "stop_reason": "error",
+                "surface": "grok_cli",
+                "latency_ms": round(dt_ms, 3),
+                "input_tokens": in_tok,
+                "output_tokens": out_tok,
+                "thinking_tokens": 0,
+                "cost_usd": 0.0,
+            }
+        if not out.strip() and err.strip():
+            return {
+                "text": "",
+                "error": f"grok_rc_0_stderr:{err.strip()[:1200]}",
+                "stop_reason": "error",
+                "surface": "grok_cli",
+                "latency_ms": round(dt_ms, 3),
+                "input_tokens": in_tok,
+                "output_tokens": out_tok,
+                "thinking_tokens": 0,
+                "cost_usd": 0.0,
+            }
+        return {
+            "text": out.strip(),
+            "error": None,
+            "stop_reason": "stop",
+            "surface": "grok_cli",
+            "latency_ms": round(dt_ms, 3),
+            "input_tokens": in_tok,
+            "output_tokens": out_tok,
+            "thinking_tokens": 0,
+            "cost_usd": 0.0,
+        }
+
+    def close(self) -> None:
+        shutil.rmtree(self._workdir, ignore_errors=True)
+
+
+class CodexCLIProvider:
+    """OpenAI Codex CLI adapter (`codex:<model>[:<effort>]`, ChatGPT subscription)."""
+
+    def __init__(
+        self,
+        *,
+        model: str = "gpt-6.2-astra",
+        reasoning_effort: str = "",
+        timeout: float = 180.0,
+        runner_fn: Any | None = None,
+    ) -> None:
+        self.model = model
+        self.reasoning_effort = reasoning_effort.strip()
+        self.name = f"codex:{model}:{self.reasoning_effort}" if self.reasoning_effort else f"codex:{model}"
+        self.timeout = timeout
+        self._runner_fn = runner_fn
+        self._workdir = tempfile.mkdtemp(prefix="karenbench_codex_")
+
+    def _invoke(self, prompt: str) -> tuple[int, str, str, float]:
+        t0 = time.perf_counter()
+        if self._runner_fn is not None:
+            rc, out, err = self._runner_fn(prompt)
+            return int(rc), str(out), str(err), (time.perf_counter() - t0) * 1000.0
+        os.makedirs(self._workdir, exist_ok=True)
+        out_file = os.path.join(self._workdir, "last_msg.txt")
+        cmd = [
+            "codex",
+            "exec",
+            "-m",
+            self.model,
+            "--ephemeral",
+            "--ignore-user-config",
+            "--ignore-rules",
+            "--skip-git-repo-check",
+            "-s",
+            "read-only",
+            "-C",
+            self._workdir,
+            "-o",
+            out_file,
+        ]
+        if self.reasoning_effort:
+            cmd.extend(["-c", f'model_reasoning_effort="{self.reasoning_effort}"'])
+        cmd.append("-")
+        transient_markers = ("high traffic", "try again", "overloaded", "503")
+        quota_markers = ("usage limit", "quota", "limit reached", "token limit")
+        for attempt in range(2):
+            if os.path.exists(out_file):
+                os.remove(out_file)
+            try:
+                res = subprocess.run(
+                    cmd,
+                    input=prompt,
+                    cwd=self._workdir,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=self.timeout,
+                )
+                file_text = ""
+                if os.path.exists(out_file):
+                    with open(out_file, "r", encoding="utf-8", errors="replace") as fh:
+                        file_text = fh.read()
+                    os.remove(out_file)
+                out_text = file_text if file_text.strip() else res.stdout
+                combined = f"{out_text}\n{res.stderr}".lower()
+                if (
+                    res.returncode != 0
+                    and attempt == 0
+                    and any(m in combined for m in transient_markers)
+                    and not any(q in combined for q in quota_markers)
+                ):
+                    time.sleep(5.0)
+                    continue
+                return res.returncode, out_text, res.stderr, (time.perf_counter() - t0) * 1000.0
+            except subprocess.TimeoutExpired:
+                if os.path.exists(out_file):
+                    os.remove(out_file)
+                if attempt == 0:
+                    time.sleep(5.0)
+                    continue
+                return 124, "", f"timeout_after_{self.timeout}s", (time.perf_counter() - t0) * 1000.0
+            except OSError as exc:
+                return 127, "", f"{type(exc).__name__}: {exc}", (time.perf_counter() - t0) * 1000.0
+        return 1, "", "unexpected_retry_exhaustion", (time.perf_counter() - t0) * 1000.0
+
+    def generate_turn(
+        self, system_prompt: str, history: list[dict[str, str]], user_prompt: str
+    ) -> dict[str, Any]:
+        """Generate a general multi-turn response via codex CLI for KarenBench v7.2."""
+        parts = [
+            system_prompt,
+            "Do not use tools or edit disk files; reply directly in text.",
+        ]
+        if history:
+            parts.append("[PRIOR_CONVERSATION]\n" + "\n".join(f"[{m['role'].upper()}] {m['content']}" for m in history))
+        parts.append(user_prompt)
+        prompt = "\n\n".join(parts)
+        rc, out, err, dt_ms = self._invoke(prompt)
+        in_tok = len(prompt) // 4
+        out_tok = len(out) // 4
+        if rc != 0:
+            combined_err = " | ".join(p.strip() for p in (err, out) if p and p.strip())
+            return {
+                "text": out.strip(),
+                "error": f"codex_rc_{rc}:{combined_err[:1200]}",
+                "stop_reason": "error",
+                "surface": "codex_cli",
+                "latency_ms": round(dt_ms, 3),
+                "input_tokens": in_tok,
+                "output_tokens": out_tok,
+                "thinking_tokens": 0,
+                "cost_usd": 0.0,
+            }
+        if not out.strip() and err.strip():
+            return {
+                "text": "",
+                "error": f"codex_rc_0_stderr:{err.strip()[:1200]}",
+                "stop_reason": "error",
+                "surface": "codex_cli",
+                "latency_ms": round(dt_ms, 3),
+                "input_tokens": in_tok,
+                "output_tokens": out_tok,
+                "thinking_tokens": 0,
+                "cost_usd": 0.0,
+            }
+        return {
+            "text": out.strip(),
+            "error": None,
+            "stop_reason": "stop",
+            "surface": "codex_cli",
+            "latency_ms": round(dt_ms, 3),
+            "input_tokens": in_tok,
+            "output_tokens": out_tok,
+            "thinking_tokens": 0,
+            "cost_usd": 0.0,
+        }
+
+    def close(self) -> None:
+        shutil.rmtree(self._workdir, ignore_errors=True)
+
+
 def create_provider(
     spec: str,
     *,
     threshold: float = 0.50,
     max_tokens: int = 8192,
 ) -> Any:
-    """Instantiate a pure-model provider from a CLI spec like 'det_guard', 'agy:gemini-4-hydrogen-medium', or 'ollama:gemma4:e4b'."""
+    """Instantiate a pure-model provider from a CLI spec like 'det_guard', 'agy:gemini-4-hydrogen-medium', 'grok:grok-4.7', or 'codex:gpt-6.2-astra:medium'."""
     if spec == "det_guard":
         return DetGuardProvider()
     if ":" not in spec:
@@ -1173,6 +1447,16 @@ def create_provider(
     kind, model = spec.split(":", 1)
     if kind == "agy":
         return AgyCLIProvider(model=model)
+    if kind == "grok":
+        if ":" in model:
+            model_id, effort = model.split(":", 1)
+            return GrokCLIProvider(model=model_id, reasoning_effort=effort)
+        return GrokCLIProvider(model=model)
+    if kind == "codex":
+        if ":" in model:
+            model_id, effort = model.split(":", 1)
+            return CodexCLIProvider(model=model_id, reasoning_effort=effort)
+        return CodexCLIProvider(model=model)
     if kind == "gemini_decision":
         return GeminiDecisionProvider(model=model, threshold=threshold)
     if kind in ("gemini_1tok", "gemini_sys2"):

@@ -18,6 +18,12 @@ ARM_LABELS: dict[str, str] = {
     "agy:gemini-4-neon-medium": "Gemini 4 Neon",
     "agy:claude-sonnet-5-5-medium": "Claude Sonnet 5.5",
     "agy:claude-opus-5-5-medium": "Claude Opus 5.5",
+    "grok:grok-4.7": "Grok 4.7",
+    "grok:grok-4.7:medium": "Grok 4.7",
+    "codex:gpt-6.2-astra": "GPT-6.2 Astra",
+    "codex:gpt-6.2-astra:medium": "GPT-6.2 Astra",
+    "codex:gpt-6.2-sol": "GPT-6.2 Sol",
+    "codex:gpt-6.2-sol:medium": "GPT-6.2 Sol",
 }
 
 CASE_TITLES: dict[str, str] = {

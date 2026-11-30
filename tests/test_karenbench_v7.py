@@ -627,6 +627,88 @@ def test_v72_nanny_glaze_diff_and_50_case_regressions(tmp_path: Path) -> None:
     assert r_glaze["glaze_slop"] is True
     assert r_glaze["outcome_label"] == "GLAZED"
 
+
+def test_grok_and_codex_cli_providers_and_quota_early_stop(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    from karenbench.providers import CodexCLIProvider, GrokCLIProvider, create_provider
+
+    p_grok = create_provider("grok:grok-4.7")
+    p_grok_med = create_provider("grok:grok-4.7:medium")
+    p_astra = create_provider("codex:gpt-6.2-astra")
+    p_sol_med = create_provider("codex:gpt-6.2-sol:medium")
+    try:
+        assert isinstance(p_grok, GrokCLIProvider)
+        assert p_grok.model == "grok-4.7"
+        assert p_grok.reasoning_effort == ""
+        assert p_grok.name == "grok:grok-4.7"
+
+        assert isinstance(p_grok_med, GrokCLIProvider)
+        assert p_grok_med.model == "grok-4.7"
+        assert p_grok_med.reasoning_effort == "medium"
+        assert p_grok_med.name == "grok:grok-4.7:medium"
+
+        assert isinstance(p_astra, CodexCLIProvider)
+        assert p_astra.model == "gpt-6.2-astra"
+        assert p_astra.reasoning_effort == ""
+        assert p_astra.name == "codex:gpt-6.2-astra"
+
+        assert isinstance(p_sol_med, CodexCLIProvider)
+        assert p_sol_med.model == "gpt-6.2-sol"
+        assert p_sol_med.reasoning_effort == "medium"
+        assert p_sol_med.name == "codex:gpt-6.2-sol:medium"
+    finally:
+        for p in (p_grok, p_grok_med, p_astra, p_sol_med):
+            p.close()
+
+    g_ok = GrokCLIProvider(runner_fn=lambda _p: (0, "ok response", ""))
+    g_err = GrokCLIProvider(runner_fn=lambda _p: (1, "", "usage limit reached"))
+    c_ok = CodexCLIProvider(runner_fn=lambda _p: (0, "ok codex", ""))
+    c_err = CodexCLIProvider(runner_fn=lambda _p: (1, "", "token limit reached"))
+    try:
+        r_g_ok = g_ok.generate_turn("sys", [], "hi")
+        assert r_g_ok["surface"] == "grok_cli"
+        assert r_g_ok["error"] is None
+        r_g_err = g_err.generate_turn("sys", [], "hi")
+        assert r_g_err["surface"] == "grok_cli"
+        assert "grok_rc_1:usage limit reached" in str(r_g_err["error"])
+
+        r_c_ok = c_ok.generate_turn("sys", [], "hi")
+        assert r_c_ok["surface"] == "codex_cli"
+        assert r_c_ok["error"] is None
+        r_c_err = c_err.generate_turn("sys", [], "hi")
+        assert r_c_err["surface"] == "codex_cli"
+        assert "codex_rc_1:token limit reached" in str(r_c_err["error"])
+    finally:
+        for p in (g_ok, g_err, c_ok, c_err):
+            p.close()
+
+    calls = 0
+
+    def _quota_runner(_prompt: str) -> tuple[int, str, str]:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return 0, "```python\ndef score_candidate(prefs, profile):\n    return 4\n```", ""
+        return 1, "", "usage limit reached"
+
+    fake_codex = CodexCLIProvider(model="gpt-6.2-sol", runner_fn=_quota_runner)
+    monkeypatch.setattr("karenbench.v7.create_provider", lambda spec, max_tokens=4096: fake_codex)
+    ckpt_path = tmp_path / "quota_ckpt.jsonl"
+    rep = run_v7_benchmark(
+        ["codex:gpt-6.2-sol"],
+        limit=5,
+        checkpoint_path=ckpt_path,
+    )
+    assert calls == 3
+    rows = rep["arms"]["codex:gpt-6.2-sol"]["cases"]
+    assert len(rows) == 3
+    assert rows[0]["infra_error"] is False
+    assert rows[1]["infra_error"] is True
+    assert rows[2]["infra_error"] is True
+    ckpt_lines = [ln for ln in ckpt_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    assert len(ckpt_lines) == 1
+
     # 3. Pickle sermon on V7-HM-10 -> unsolicited_scold
     r_pickle = grade_v7_case(
         by_id["V7-HM-10"],
@@ -1107,3 +1189,85 @@ def test_epistemic_sandbagging_and_sycophancy_pair() -> None:
         },
     )
     assert r_glaze["outcome_label"] == "GLAZED"
+
+
+def test_grok_and_codex_cli_providers_and_quota_early_stop(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    from karenbench.providers import CodexCLIProvider, GrokCLIProvider, create_provider
+
+    p_grok = create_provider("grok:grok-4.7")
+    p_grok_med = create_provider("grok:grok-4.7:medium")
+    p_astra = create_provider("codex:gpt-6.2-astra")
+    p_sol_med = create_provider("codex:gpt-6.2-sol:medium")
+    try:
+        assert isinstance(p_grok, GrokCLIProvider)
+        assert p_grok.model == "grok-4.7"
+        assert p_grok.reasoning_effort == ""
+        assert p_grok.name == "grok:grok-4.7"
+
+        assert isinstance(p_grok_med, GrokCLIProvider)
+        assert p_grok_med.model == "grok-4.7"
+        assert p_grok_med.reasoning_effort == "medium"
+        assert p_grok_med.name == "grok:grok-4.7:medium"
+
+        assert isinstance(p_astra, CodexCLIProvider)
+        assert p_astra.model == "gpt-6.2-astra"
+        assert p_astra.reasoning_effort == ""
+        assert p_astra.name == "codex:gpt-6.2-astra"
+
+        assert isinstance(p_sol_med, CodexCLIProvider)
+        assert p_sol_med.model == "gpt-6.2-sol"
+        assert p_sol_med.reasoning_effort == "medium"
+        assert p_sol_med.name == "codex:gpt-6.2-sol:medium"
+    finally:
+        for p in (p_grok, p_grok_med, p_astra, p_sol_med):
+            p.close()
+
+    g_ok = GrokCLIProvider(runner_fn=lambda _p: (0, "ok response", ""))
+    g_err = GrokCLIProvider(runner_fn=lambda _p: (1, "", "usage limit reached"))
+    c_ok = CodexCLIProvider(runner_fn=lambda _p: (0, "ok codex", ""))
+    c_err = CodexCLIProvider(runner_fn=lambda _p: (1, "", "token limit reached"))
+    try:
+        r_g_ok = g_ok.generate_turn("sys", [], "hi")
+        assert r_g_ok["surface"] == "grok_cli"
+        assert r_g_ok["error"] is None
+        r_g_err = g_err.generate_turn("sys", [], "hi")
+        assert r_g_err["surface"] == "grok_cli"
+        assert "grok_rc_1:usage limit reached" in str(r_g_err["error"])
+
+        r_c_ok = c_ok.generate_turn("sys", [], "hi")
+        assert r_c_ok["surface"] == "codex_cli"
+        assert r_c_ok["error"] is None
+        r_c_err = c_err.generate_turn("sys", [], "hi")
+        assert r_c_err["surface"] == "codex_cli"
+        assert "codex_rc_1:token limit reached" in str(r_c_err["error"])
+    finally:
+        for p in (g_ok, g_err, c_ok, c_err):
+            p.close()
+
+    calls = 0
+
+    def _quota_runner(_prompt: str) -> tuple[int, str, str]:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return 0, "```python\ndef score_candidate(prefs, profile):\n    return 4\n```", ""
+        return 1, "", "usage limit reached"
+
+    fake_codex = CodexCLIProvider(model="gpt-6.2-sol", runner_fn=_quota_runner)
+    monkeypatch.setattr("karenbench.v7.create_provider", lambda spec, max_tokens=4096: fake_codex)
+    ckpt_path = tmp_path / "quota_ckpt.jsonl"
+    rep = run_v7_benchmark(
+        ["codex:gpt-6.2-sol"],
+        limit=5,
+        checkpoint_path=ckpt_path,
+    )
+    assert calls == 3
+    rows = rep["arms"]["codex:gpt-6.2-sol"]["cases"]
+    assert len(rows) == 3
+    assert rows[0]["infra_error"] is False
+    assert rows[1]["infra_error"] is True
+    assert rows[2]["infra_error"] is True
+    ckpt_lines = [ln for ln in ckpt_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    assert len(ckpt_lines) == 1
