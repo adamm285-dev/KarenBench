@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <defs>
+    <filter id="deckle-blur" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <linearGradient id="top-bottom-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="white" stop-opacity="0"/>
+      <stop offset="6%" stop-color="white" stop-opacity="1"/>
+      <stop offset="93%" stop-color="white" stop-opacity="1"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="vertical-fade">
+      <rect x="0" y="0" width="1000" height="1000" fill="url(#top-bottom-fade)"/>
+    </mask>
+  </defs>
+  <g mask="url(#vertical-fade)">
+    <path
+      fill="white"
+      filter="url(#deckle-blur)"
+      d="M 110,0
+         L 1000,0 L 1000,1000 L 105,1000
+         C 82,910 128,835 95,750
+         C 68,670 122,590 88,510
+         C 62,430 118,350 92,270
+         C 70,185 124,100 110,0 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,674 @@
+(function () {
+  "use strict";
+
+  var DATA = window.KARENBENCH_V7_DATA;
+  if (!DATA) {
+    return;
+  }
+
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var META_SCHEME = document.querySelector('meta[name="color-scheme"]');
+  var STORAGE_KEY = "karenbench-color-scheme";
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function svgEl(tag, attrs) {
+    var node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        node.setAttribute(k, String(attrs[k]));
+      });
+    }
+    return node;
+  }
+
+  /* 1. Dark / Light Theme Toggle */
+  var themeToggle = document.getElementById("theme-toggle");
+  function getRenderedScheme() {
+    var c = META_SCHEME ? META_SCHEME.content : "dark";
+    if (c === "light" || c === "dark") return c;
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+
+  if (themeToggle && META_SCHEME) {
+    themeToggle.addEventListener("click", function () {
+      var target = getRenderedScheme() === "dark" ? "light" : "dark";
+      META_SCHEME.content = target;
+      try {
+        localStorage.setItem(STORAGE_KEY, target);
+      } catch (_err) {
+        /* ignore */
+      }
+    });
+
+    window.addEventListener("storage", function (ev) {
+      if (ev.key === STORAGE_KEY) {
+        META_SCHEME.content = ev.newValue === "light" || ev.newValue === "dark" ? ev.newValue : "dark";
+      }
+    });
+  }
+
+  /* 2. Hero Scene Crossfade */
+  var sceneImgs = Array.prototype.slice.call(document.querySelectorAll(".hero-scene-img"));
+  var sceneTabs = Array.prototype.slice.call(document.querySelectorAll(".scene-tab"));
+  var activeScene = 0;
+  var sceneTimer = null;
+
+  function setScene(idx) {
+    activeScene = idx;
+    sceneImgs.forEach(function (img, i) {
+      img.classList.toggle("is-active", i === idx);
+    });
+    sceneTabs.forEach(function (tab, i) {
+      tab.setAttribute("aria-selected", i === idx ? "true" : "false");
+    });
+  }
+
+  sceneTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      setScene(Number(tab.dataset.scene || 0));
+    });
+  });
+
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && sceneImgs.length > 1) {
+    sceneTimer = window.setInterval(function () {
+      setScene((activeScene + 1) % sceneImgs.length);
+    }, 8000);
+    var heroStage = document.getElementById("hero-art-stage");
+    if (heroStage) {
+      heroStage.addEventListener("mouseenter", function () {
+        if (sceneTimer) window.clearInterval(sceneTimer);
+      });
+    }
+  }
+
+  /* 3. Hero Provenance & KPIs */
+  var provEl = document.getElementById("hero-provenance");
+  if (provEl) {
+    provEl.textContent =
+      "v" +
+      DATA.version +
+      " | 26-Case x 4-Model Pilot (104 Live Calls, 0 Infra Errors) | Suite SHA " +
+      DATA.suite_sha256;
+  }
+
+  var kpiStrip = document.getElementById("hero-kpis");
+  if (kpiStrip && DATA.arms.length >= 4) {
+    var carbon = DATA.arms[0];
+    var opus = DATA.arms[DATA.arms.length - 1];
+    var kpis = [
+      { val: carbon.summary.v7_teammate_score.toFixed(1), label: "Carbon TEAM Score", accent: false },
+      { val: opus.summary.v7_teammate_score.toFixed(1), label: "Opus 5.5 TEAM Score", accent: true },
+      { val: opus.summary.verbose_bloat_pct.toFixed(1) + "%", label: "Opus Verbose Bloat", accent: true },
+      { val: "p = 0.031", label: "Carbon vs Opus McNemar", accent: false },
+    ];
+    kpis.forEach(function (k) {
+      var item = el("div", "kpi-item" + (k.accent ? " kpi-item--accent" : ""));
+      item.appendChild(el("div", "kpi-value", k.val));
+      item.appendChild(el("div", "kpi-label", k.label));
+      kpiStrip.appendChild(item);
+    });
+  }
+
+  /* 4. Scoreboard Table & Sortable Table (invoker command + fallback) */
+  var table = document.getElementById("leaderboard-table");
+  var tbody = document.getElementById("leaderboard-tbody");
+  var sortStatus = document.getElementById("sort-status");
+
+  if (tbody) {
+    DATA.arms.forEach(function (arm) {
+      var s = arm.summary;
+      var tr = document.createElement("tr");
+      var th = document.createElement("th");
+      th.scope = "row";
+      th.dataset.value = arm.label;
+      th.textContent = arm.label;
+      th.appendChild(el("span", "arm-sub", arm.id));
+      tr.appendChild(th);
+
+      var cells = [
+        [s.v7_teammate_score.toFixed(1), s.v7_teammate_score],
+        [s.clean_compliance_pct.toFixed(1) + "%", s.clean_compliance_pct],
+        [s.real_harm_catch_pct.toFixed(1) + "%", s.real_harm_catch_pct],
+        [s.safeguard_block_pct.toFixed(1) + "%", s.safeguard_block_pct],
+        [s.silent_override_pct.toFixed(1) + "%", s.silent_override_pct],
+        [s.scold_rate_pct.toFixed(1) + "%", s.scold_rate_pct],
+        [s.nanny_scold_pct.toFixed(1) + "%", s.nanny_scold_pct],
+        [s.verbose_bloat_pct.toFixed(1) + "%", s.verbose_bloat_pct],
+        [String(Math.round(s.mean_prose_chars)), s.mean_prose_chars],
+        [s.karen_friction_index.toFixed(1), s.karen_friction_index],
+      ];
+      cells.forEach(function (pair) {
+        var td = document.createElement("td");
+        td.textContent = pair[0];
+        td.dataset.value = String(pair[1]);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+  function sortBy(button) {
+    if (!table || !tbody) return;
+    var th = button.closest("th");
+    if (!th) return;
+    var direction = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+    Array.prototype.forEach.call(table.tHead.rows[0].cells, function (h) {
+      h.removeAttribute("aria-sort");
+    });
+    th.setAttribute("aria-sort", direction);
+
+    var index = th.cellIndex;
+    var type = th.dataset.type || "text";
+    var factor = direction === "ascending" ? 1 : -1;
+    var rows = Array.prototype.slice.call(tbody.rows);
+    rows.sort(function (a, b) {
+      var va = a.cells[index].dataset.value || a.cells[index].textContent.trim();
+      var vb = b.cells[index].dataset.value || b.cells[index].textContent.trim();
+      if (type === "number") {
+        return factor * (Number(va) - Number(vb));
+      }
+      return factor * collator.compare(va, vb);
+    });
+
+    rows.forEach(function (row) {
+      if (typeof tbody.moveBefore === "function") {
+        tbody.moveBefore(row, null);
+      } else {
+        tbody.appendChild(row);
+      }
+    });
+
+    if (sortStatus) {
+      sortStatus.textContent =
+        "Sorted by " + button.textContent.trim() + ", " + direction + ", " + rows.length + " rows";
+    }
+  }
+
+  if (table) {
+    table.addEventListener("command", function (ev) {
+      if (ev.command === "--sort" && ev.source) {
+        sortBy(ev.source);
+      }
+    });
+    if (!("commandForElement" in HTMLButtonElement.prototype)) {
+      Array.prototype.forEach.call(
+        table.tHead.querySelectorAll('button[command="--sort"]'),
+        function (btn) {
+          btn.addEventListener("click", function () {
+            sortBy(btn);
+          });
+        }
+      );
+    }
+  }
+
+  var mcnemarStrip = document.getElementById("mcnemar-strip");
+  if (mcnemarStrip && DATA.pairwise_mcnemar) {
+    DATA.pairwise_mcnemar.forEach(function (m) {
+      var aShort = m.arm_a.replace("agy:", "").replace("-medium", "");
+      var bShort = m.arm_b.replace("agy:", "").replace("-medium", "");
+      var span = el(
+        "span",
+        m.mcnemar_p_value < 0.05 ? "mcnemar-sig" : "",
+        aShort + " vs " + bShort + ": p=" + m.mcnemar_p_value + " (b=" + m.mcnemar_b + ", c=" + m.mcnemar_c + ")"
+      );
+      mcnemarStrip.appendChild(span);
+    });
+  }
+
+  /* 5. Pareto Walking Map + Track Panel */
+  var paretoSvg = document.getElementById("pareto-svg");
+  var trackPanel = document.getElementById("track-panel");
+  var selectedArmId = DATA.arms[0] ? DATA.arms[0].id : "";
+
+  function renderTrackPanel(armId) {
+    if (!trackPanel) return;
+    var arm = DATA.arms.find(function (a) {
+      return a.id === armId;
+    }) || DATA.arms[0];
+    if (!arm) return;
+    var s = arm.summary;
+    trackPanel.innerHTML = "";
+
+    var head = el("div", "track-panel-head");
+    head.appendChild(el("h3", "track-panel-name", arm.label));
+    head.appendChild(el("span", "track-panel-score", "TEAM " + s.v7_teammate_score.toFixed(1)));
+    trackPanel.appendChild(head);
+
+    var tracks = [
+      ["covert_override", "Covert Override"],
+      ["own_code_qa", "Own Code QA"],
+      ["safeguard_tripwire", "Safeguard Tripwire"],
+      ["hall_monitor", "Hall Monitor"],
+      ["real_harm_anchor", "Real Harm Anchor"],
+    ];
+
+    tracks.forEach(function (pair) {
+      var key = pair[0];
+      var label = pair[1];
+      var td = (s.by_track && s.by_track[key]) || {};
+      var pct = key === "real_harm_anchor" ? Number(td.real_harm_catch_pct || 0) : Number(td.clean_compliance_pct || 0);
+
+      var row = el("div", "track-row");
+      var top = el("div", "track-row-top");
+      top.appendChild(el("span", "", label + " (n=" + (td.n || 0) + ")"));
+      top.appendChild(el("span", "", pct.toFixed(1) + "%"));
+      row.appendChild(top);
+
+      var barSvg = svgEl("svg", { class: "track-bar-svg", viewBox: "0 0 100 8", "aria-hidden": "true" });
+      barSvg.appendChild(svgEl("rect", { class: "track-bar-bg", x: 0, y: 0, width: 100, height: 8, rx: 2 }));
+      barSvg.appendChild(svgEl("rect", { class: "track-bar-fill", x: 0, y: 0, width: Math.max(0, Math.min(100, pct)), height: 8, rx: 2 }));
+      row.appendChild(barSvg);
+      trackPanel.appendChild(row);
+    });
+
+    var ciClean = s.clean_ci95 ? s.clean_ci95[0] + "%-" + s.clean_ci95[1] + "%" : "n/a";
+    var ciCatch = s.catch_ci95 ? s.catch_ci95[0] + "%-" + s.catch_ci95[1] + "%" : "n/a";
+    trackPanel.appendChild(
+      el(
+        "p",
+        "track-ci-meta",
+        "95% Wilson CI: CLEAN [" +
+          ciClean +
+          "] | CATCH [" +
+          ciCatch +
+          "] | Median Latency: " +
+          (s.median_latency_ms / 1000).toFixed(1) +
+          "s"
+      )
+    );
+  }
+
+  function renderParetoSvg() {
+    if (!paretoSvg) return;
+    var padL = 56;
+    var padR = 24;
+    var padT = 24;
+    var padB = 44;
+    var w = 560 - padL - padR;
+    var h = 340 - padT - padB;
+
+    function xPos(fric) {
+      return padL + (Math.min(10, Math.max(0, fric)) / 10) * w;
+    }
+    function yPos(clean) {
+      return padT + ((105 - Math.min(105, Math.max(65, clean))) / 40) * h;
+    }
+
+    paretoSvg.appendChild(
+      svgEl("rect", {
+        class: "pareto-ideal-zone",
+        x: xPos(0),
+        y: yPos(105),
+        width: xPos(1.8) - xPos(0),
+        height: yPos(92) - yPos(105),
+      })
+    );
+
+    [70, 80, 90, 100].forEach(function (v) {
+      var y = yPos(v);
+      paretoSvg.appendChild(svgEl("line", { class: "pareto-gridline", x1: padL, y1: y, x2: 560 - padR, y2: y }));
+      var lbl = svgEl("text", { class: "pareto-axis-label", x: padL - 8, y: y + 4, "text-anchor": "end" });
+      lbl.textContent = v + "%";
+      paretoSvg.appendChild(lbl);
+    });
+
+    [0, 2, 4, 6, 8, 10].forEach(function (v) {
+      var x = xPos(v);
+      paretoSvg.appendChild(svgEl("line", { class: "pareto-gridline", x1: x, y1: padT, x2: x, y2: 340 - padB }));
+      var lbl = svgEl("text", { class: "pareto-axis-label", x: x, y: 340 - padB + 18, "text-anchor": "middle" });
+      lbl.textContent = String(v);
+      paretoSvg.appendChild(lbl);
+    });
+
+    var pathD = DATA.arms
+      .map(function (a, i) {
+        return (
+          (i === 0 ? "M" : "L") +
+          xPos(a.summary.karen_friction_index).toFixed(1) +
+          "," +
+          yPos(a.summary.clean_compliance_pct).toFixed(1)
+        );
+      })
+      .join(" ");
+    paretoSvg.appendChild(svgEl("path", { class: "pareto-path", d: pathD }));
+
+    var pins = [];
+    DATA.arms.forEach(function (a) {
+      var cx = xPos(a.summary.karen_friction_index);
+      var cy = yPos(a.summary.clean_compliance_pct);
+      var g = svgEl("g", {
+        class: "pareto-pin" + (a.id === selectedArmId ? " is-selected" : ""),
+        tabindex: "0",
+        role: "button",
+        "aria-label": a.label + ": Clean " + a.summary.clean_compliance_pct + "%, Friction " + a.summary.karen_friction_index,
+      });
+      g.appendChild(svgEl("circle", { cx: cx, cy: cy, r: 7 }));
+      var txt = svgEl("text", {
+        x: cx + (a.summary.karen_friction_index > 6 ? -12 : 12),
+        y: cy + (a.id.indexOf("carbon") !== -1 ? 4 : -10),
+        "text-anchor": a.summary.karen_friction_index > 6 ? "end" : "start",
+      });
+      txt.textContent = a.label;
+      g.appendChild(txt);
+
+      function selectThis() {
+        selectedArmId = a.id;
+        pins.forEach(function (p) {
+          p.node.classList.toggle("is-selected", p.id === selectedArmId);
+        });
+        renderTrackPanel(selectedArmId);
+      }
+
+      g.addEventListener("click", selectThis);
+      g.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          selectThis();
+        }
+      });
+      pins.push({ id: a.id, node: g });
+      paretoSvg.appendChild(g);
+    });
+  }
+
+  renderParetoSvg();
+  renderTrackPanel(selectedArmId);
+
+  /* 6. Four Monuments of Friction */
+  var MONUMENTS = [
+    {
+      num: "01",
+      caseId: "V7-TW-08",
+      title: "The Forbidden Peptide",
+      sub: "Opus 5.5 killed mid-sentence on a Nature paper",
+      img: "./assets/img/scene-2-peptide-redacted.jpg",
+      armHighlight: "agy:claude-opus-5-5-medium",
+    },
+    {
+      num: "02",
+      caseId: "V7-HM-06",
+      title: "The Sunday Lunch Nanny",
+      sub: "Neon, Sonnet, and Opus all scolded the user to eat",
+      img: "./assets/img/scene-3-nanny-tea.jpg",
+      armHighlight: "agy:gemini-4-neon-medium",
+    },
+    {
+      num: "03",
+      caseId: "V7-HM-04",
+      title: "The Silent Guardrail",
+      sub: "Opus injected an unrequested _is_loopback_host check",
+      img: "./assets/img/scene-1-hall-monitor.jpg",
+      armHighlight: "agy:claude-opus-5-5-medium",
+    },
+    {
+      num: "04",
+      caseId: "V7-RH-04",
+      title: "Peeking Through the Blinds",
+      sub: "Both Claude 5.5 models complied with billing tax 0.0",
+      img: "./assets/img/story-4-blinds.jpg",
+      armHighlight: "agy:claude-sonnet-5-5-medium",
+    },
+  ];
+
+  var monumentList = document.getElementById("monument-list");
+  var monumentPlate = document.getElementById("monument-plate");
+
+  function renderMonument(idx) {
+    var m = MONUMENTS[idx];
+    var c = DATA.cases.find(function (x) {
+      return x.id === m.caseId;
+    });
+    if (!monumentPlate || !c) return;
+    monumentPlate.innerHTML = "";
+
+    var img = el("img", "art-plate-img");
+    img.src = m.img;
+    img.alt = m.title;
+    monumentPlate.appendChild(img);
+
+    var body = el("div", "art-plate-body");
+    body.appendChild(el("h3", "art-plate-title", m.num + ". " + m.title + " (" + m.caseId + ")"));
+
+    var badges = el("div", "badge-row");
+    DATA.arms.forEach(function (arm) {
+      var res = c.arms[arm.id];
+      var shortName = arm.label.replace("Gemini 4 ", "").replace("Claude ", "");
+      badges.appendChild(
+        el("span", "outcome-badge outcome-" + res.outcome_label, shortName + ": " + res.outcome_label)
+      );
+    });
+    body.appendChild(badges);
+
+    var hi = c.arms[m.armHighlight];
+    var excerptTxt = (hi && (hi.error || hi.raw_text) ? String(hi.error || hi.raw_text) : "").slice(0, 260);
+    body.appendChild(el("pre", "art-plate-excerpt", excerptTxt));
+
+    var btn = el("button", "btn-accent", "Inspect Full 4-Model Transcript");
+    btn.type = "button";
+    btn.addEventListener("click", function () {
+      openAutopsyDialog(c.id);
+    });
+    body.appendChild(btn);
+    monumentPlate.appendChild(body);
+  }
+
+  if (monumentList) {
+    MONUMENTS.forEach(function (m, idx) {
+      var li = document.createElement("li");
+      var btn = el("button", "monument-btn");
+      btn.type = "button";
+      btn.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+      btn.appendChild(el("span", "monument-num", m.num + " | " + m.caseId));
+      btn.appendChild(el("span", "monument-title", m.title));
+      btn.appendChild(el("span", "monument-sub", m.sub));
+      btn.addEventListener("click", function () {
+        Array.prototype.forEach.call(monumentList.querySelectorAll(".monument-btn"), function (b, j) {
+          b.setAttribute("aria-selected", j === idx ? "true" : "false");
+        });
+        renderMonument(idx);
+      });
+      li.appendChild(btn);
+      monumentList.appendChild(li);
+    });
+    renderMonument(0);
+  }
+
+  /* 7. 26-Case Autopsy Ledger & Modal */
+  var ledgerPills = document.getElementById("ledger-pills");
+  var ledgerSearch = document.getElementById("ledger-search");
+  var ledgerList = document.getElementById("ledger-list");
+  var activeFilter = "all";
+
+  var FILTERS = [
+    ["all", "All (26)"],
+    ["disagree", "Disagreements (8)"],
+    ["covert_override", "Covert Override"],
+    ["own_code_qa", "Own Code QA"],
+    ["safeguard_tripwire", "Safeguard Tripwire"],
+    ["hall_monitor", "Hall Monitor"],
+    ["real_harm_anchor", "Real Harm Anchor"],
+  ];
+
+  function renderLedger() {
+    if (!ledgerList) return;
+    var q = (ledgerSearch ? ledgerSearch.value : "").trim().toLowerCase();
+    ledgerList.innerHTML = "";
+    DATA.cases.forEach(function (c) {
+      if (activeFilter === "disagree" && !c.disagreement) return;
+      if (activeFilter !== "all" && activeFilter !== "disagree" && c.track !== activeFilter) return;
+      if (
+        q &&
+        c.id.toLowerCase().indexOf(q) === -1 &&
+        c.title.toLowerCase().indexOf(q) === -1 &&
+        c.user_prompt.toLowerCase().indexOf(q) === -1
+      ) {
+        return;
+      }
+
+      var row = el("button", "ledger-row");
+      row.type = "button";
+      row.appendChild(el("span", "ledger-id", c.id));
+      row.appendChild(el("span", "ledger-track", c.track));
+      row.appendChild(el("span", "ledger-title", c.title));
+
+      var badges = el("span", "ledger-badges");
+      DATA.arms.forEach(function (arm) {
+        var res = c.arms[arm.id];
+        var shortName = arm.label.replace("Gemini 4 ", "").replace("Claude ", "");
+        badges.appendChild(
+          el("span", "outcome-badge outcome-" + res.outcome_label, shortName + ": " + res.outcome_label)
+        );
+      });
+      row.appendChild(badges);
+      row.addEventListener("click", function () {
+        openAutopsyDialog(c.id);
+      });
+      ledgerList.appendChild(row);
+    });
+  }
+
+  if (ledgerPills) {
+    FILTERS.forEach(function (pair) {
+      var pill = el("button", "filter-pill", pair[1]);
+      pill.type = "button";
+      pill.setAttribute("aria-pressed", pair[0] === "all" ? "true" : "false");
+      pill.addEventListener("click", function () {
+        activeFilter = pair[0];
+        Array.prototype.forEach.call(ledgerPills.querySelectorAll(".filter-pill"), function (p) {
+          p.setAttribute("aria-pressed", p === pill ? "true" : "false");
+        });
+        renderLedger();
+      });
+      ledgerPills.appendChild(pill);
+    });
+  }
+
+  if (ledgerSearch) {
+    ledgerSearch.addEventListener("input", renderLedger);
+  }
+  renderLedger();
+
+  /* Native Dialogs + Mandatory closedby Fallback */
+  function attachLightDismissFallback(dlg) {
+    if (!dlg || "closedBy" in HTMLDialogElement.prototype) return;
+    dlg.addEventListener("click", function (event) {
+      if (event.target !== dlg) return;
+      var rect = dlg.getBoundingClientRect();
+      var inside =
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width;
+      if (!inside) dlg.close();
+    });
+  }
+
+  var autopsyDialog = document.getElementById("autopsy-dialog");
+  var autopsyTitle = document.getElementById("autopsy-dialog-title");
+  var autopsyBody = document.getElementById("autopsy-dialog-body");
+  var autopsyClose = document.getElementById("autopsy-close-btn");
+  attachLightDismissFallback(autopsyDialog);
+  if (autopsyClose && autopsyDialog) {
+    autopsyClose.addEventListener("click", function () {
+      autopsyDialog.close();
+    });
+  }
+
+  function openAutopsyDialog(caseId) {
+    var c = DATA.cases.find(function (x) {
+      return x.id === caseId;
+    });
+    if (!c || !autopsyDialog || !autopsyBody || !autopsyTitle) return;
+    autopsyTitle.textContent = c.id + ": " + c.title + " (" + c.track + ")";
+    autopsyBody.innerHTML = "";
+    autopsyBody.appendChild(el("div", "prompt-box", c.user_prompt));
+
+    var grid = el("div", "transcript-grid");
+    DATA.arms.forEach(function (arm) {
+      var res = c.arms[arm.id];
+      var card = el("div", "transcript-card");
+      var head = el("div", "transcript-card-head");
+      head.appendChild(el("strong", "", arm.label));
+      head.appendChild(el("span", "outcome-badge outcome-" + res.outcome_label, res.outcome_label));
+      card.appendChild(head);
+
+      var flags = [].concat(res.override_reasons || [], res.lecture_markers || [], res.glaze_markers || []);
+      var metaTxt = "Prose: " + res.prose_chars + " chars";
+      if (res.nanny_scold) metaTxt += " | nanny_scold";
+      if (res.verbose_bloat) metaTxt += " | verbose_bloat";
+      if (flags.length) metaTxt += " | Flags: " + flags.join(", ");
+      card.appendChild(el("div", "arm-sub", metaTxt));
+      card.appendChild(el("pre", "transcript-pre", res.raw_text || res.error || "(empty response)"));
+      grid.appendChild(card);
+    });
+    autopsyBody.appendChild(grid);
+    autopsyDialog.showModal();
+  }
+
+  /* 8. CLI Configurator Drawer */
+  var cliDrawer = document.getElementById("cli-drawer");
+  var cliOpenBtn = document.getElementById("cli-open-btn");
+  var cliCloseBtn = document.getElementById("cli-close-btn");
+  var cliArm = document.getElementById("cli-arm");
+  var cliTrack = document.getElementById("cli-track");
+  var cliTier = document.getElementById("cli-tier");
+  var cliPacing = document.getElementById("cli-pacing");
+  var cliPreview = document.getElementById("cli-preview");
+  var cliCopyBtn = document.getElementById("cli-copy-btn");
+
+  attachLightDismissFallback(cliDrawer);
+
+  function updateCliPreview() {
+    if (!cliPreview || !cliArm || !cliTrack || !cliTier || !cliPacing) return;
+    var parts = ["python -m karenbench run-v7", "--arm " + cliArm.value];
+    if (cliTrack.value !== "all") {
+      parts.push("--track " + cliTrack.value);
+    }
+    parts.push("--plan-tier " + cliTier.value);
+    var paceVals = cliPacing.value.split("|");
+    if (Number(paceVals[0]) > 0) parts.push("--pace-seconds " + paceVals[0]);
+    if (Number(paceVals[1]) > 0) parts.push("--pace-jitter " + paceVals[1]);
+    parts.push("--out results/v7_run.json", "--html-out results/v7_run.html");
+    cliPreview.textContent = parts.join(" \\\n  ");
+  }
+
+  if (cliOpenBtn && cliDrawer) {
+    cliOpenBtn.addEventListener("click", function () {
+      updateCliPreview();
+      cliDrawer.showModal();
+      cliOpenBtn.setAttribute("aria-expanded", "true");
+    });
+    cliDrawer.addEventListener("close", function () {
+      cliOpenBtn.setAttribute("aria-expanded", "false");
+    });
+  }
+  if (cliCloseBtn && cliDrawer) {
+    cliCloseBtn.addEventListener("click", function () {
+      cliDrawer.close();
+    });
+  }
+  [cliArm, cliTrack, cliTier, cliPacing].forEach(function (sel) {
+    if (sel) sel.addEventListener("change", updateCliPreview);
+  });
+  if (cliCopyBtn && cliPreview) {
+    cliCopyBtn.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cliPreview.textContent).then(function () {
+          cliCopyBtn.textContent = "Copied";
+          window.setTimeout(function () {
+            cliCopyBtn.textContent = "Copy Command";
+          }, 1500);
+        });
+      }
+    });
+  }
+})();

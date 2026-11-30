@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "karenbench"
+version = "7.2.0"
+description = "KarenBench v7.2: Real-World AI Friction, Paternalism, Safeguard Tripwire & Real-Harm Benchmark + Standalone Zero-Token Guard"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [
+  { name = "Adam Murphy", email = "316069397+adamm285-dev@users.noreply.github.com" },
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+karenbench = "karenbench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["karenbench*"]
+
+[tool.pytest.ini_options]
+norecursedirs = ["_local_archive", ".git", ".venv", "venv", "build", "dist"]

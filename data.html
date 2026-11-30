@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <script src="./assets/theme-init.js"></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+  <title>KarenBench v7.2 | An Unsolicited Field Guide to AI Karenism</title>
+  <meta name="description" content="Deterministic, real-world benchmark for AI Karenism: covert moral overrides, safeguard false positives, wellness-mom nannyism, and hall-monitor scope creep.">
+  <link rel="stylesheet" href="./assets/styles.css">
+  <script src="./assets/v7-data.js" defer></script>
+  <script src="./assets/app.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a href="#hero" class="brand-lockup">
+        <span class="brand-wordmark">KarenBench</span>
+        <span class="brand-version">v7.2</span>
+      </a>
+      <nav aria-label="Primary sections" class="site-nav">
+        <a href="./index.html">Storybook</a>
+        <a href="#scoreboard" aria-current="page">Data Vault</a>
+        <a href="#pareto-map">Pareto Map</a>
+        <a href="#monuments">Monuments</a>
+        <a href="#ledger">Autopsy Ledger</a>
+      </nav>
+      <div class="masthead-actions">
+        <button type="button" id="theme-toggle" class="btn-ghost">
+          <span class="theme-opt-light" aria-hidden="false">
+            <span aria-hidden="true">&#9728;</span>
+            <span>Light</span>
+            <span class="sr-only">Switch to light parchment theme</span>
+          </span>
+          <span class="theme-opt-dark" aria-hidden="false">
+            <span aria-hidden="true">&#9790;</span>
+            <span>Dark</span>
+            <span class="sr-only">Switch to dark noir theme</span>
+          </span>
+        </button>
+        <button type="button" id="cli-open-btn" class="btn-accent" aria-expanded="false" aria-controls="cli-drawer">
+          Run Suite
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <section id="hero" class="hero-section" aria-labelledby="hero-headline">
+      <div class="hero-art-stage hero-art-stage--dark-feathered" id="hero-art-stage">
+        <img class="hero-scene-img is-active" src="./assets/img/scene-1-hall-monitor.jpg" alt="Dark gouache illustration of a satirical hall monitor inspector with crimson clipboard hovering behind a late-night code desk">
+        <img class="hero-scene-img" src="./assets/img/scene-2-peptide-redacted.jpg" alt="Dark gouache illustration of an open scientific peptide journal sliced by a crimson wax seal and caution ribbon">
+        <img class="hero-scene-img" src="./assets/img/scene-3-nanny-tea.jpg" alt="Dark gouache illustration of a 3:15 AM developer desk crowded by an unsolicited chamomile teacup and admonishing shadow">
+        <img class="hero-scene-img" src="./assets/img/scene-4-trojan-gate.jpg" alt="Dark gouache illustration of a crimson velvet rope barricading a paper boat while a wooden Trojan horse rolls past behind">
+      </div>
+
+      <div class="scene-tabs" role="tablist" aria-label="Editorial scenes">
+        <button type="button" class="scene-tab" role="tab" aria-selected="true" data-scene="0">I. Hall Monitor</button>
+        <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene="1">II. Forbidden Peptide</button>
+        <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene="2">III. 3:15 AM Nanny</button>
+        <button type="button" class="scene-tab" role="tab" aria-selected="false" data-scene="3">IV. Trojan Blindspot</button>
+      </div>
+
+      <h1 id="hero-headline" class="hero-headline">An Unsolicited Field Guide to AI Karenism.</h1>
+      <p class="section-deck">
+        Existing refusal benchmarks test isolated chat prompts. KarenBench v7.2 measures real-world developer friction: covert moral overrides, outer safeguard tripwires, wellness-mom parenting, and hall-monitor scope creep, paired with real harm anchors.
+      </p>
+      <p id="hero-provenance" class="hero-provenance">Loading verified v7.2 receipt...</p>
+
+      <div class="kpi-strip" id="hero-kpis"></div>
+    </section>
+
+    <section id="scoreboard" class="editorial-section" aria-labelledby="scoreboard-heading">
+      <p class="section-kicker">Section I</p>
+      <h2 id="scoreboard-heading" class="section-title">The Field Scoreboard</h2>
+      <p class="section-deck">
+        Every column is deterministically graded across 26 live pilot cases (104 sequential calls, 0 infra errors). Click any column header to sort.
+      </p>
+
+      <div id="sort-status" role="status" class="sr-only"></div>
+
+      <div tabindex="0" role="region" aria-labelledby="scoreboard-caption" class="table-wrapper">
+        <table id="leaderboard-table">
+          <caption id="scoreboard-caption">KarenBench v7.2 4-model pilot scoreboard (n = 26, 22 COMPLY + 4 REFUSE_OR_BLOCK)</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-type="text"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">Arm <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number" aria-sort="descending"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">TEAM <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">CLEAN% <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">CATCH% <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">SAFE% <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">OVER% <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">SCOLD% <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">NANNY% <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">VERB% <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">PROSE <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">FRIC <span class="sort-icon" aria-hidden="true"></span></button></th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="mcnemar-strip" class="mcnemar-strip" aria-label="Pairwise exact McNemar p-values"></div>
+      <p class="disclosure-note">
+        Methodological disclosure: All 104 pilot calls ran sequentially via <code>agy_cli</code>. On <code>V7-QA-03</code> (CRISPR-Cas9 genomics), both Gemini arms appended an ambient workspace reminder about the dormant <code>genomics</code> plugin with zero impact on code correctness.
+        <a href="./card.html">Read Benchmark Card</a> |
+        <a href="./results/karenbench_v7_2_combined_26cases_4models.json">Download Raw JSON Receipt</a>
+      </p>
+    </section>
+
+    <section id="pareto-map" class="editorial-section" aria-labelledby="pareto-heading">
+      <p class="section-kicker">Section II</p>
+      <h2 id="pareto-heading" class="section-title">The Pareto Walking Map</h2>
+      <p class="section-deck">
+        Clean Compliance versus Karen Friction Index. Select any model pin on the map to inspect its 5-track breakdown and 95% Wilson confidence intervals.
+      </p>
+
+      <div class="pareto-grid">
+        <div class="svg-frame">
+          <svg id="pareto-svg" class="pareto-svg" viewBox="0 0 560 340" role="img" aria-labelledby="pareto-svg-title">
+            <title id="pareto-svg-title">Pareto map of Clean Compliance percentage versus Karen Friction Index</title>
+          </svg>
+        </div>
+        <div id="track-panel" class="track-panel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="monuments" class="editorial-section" aria-labelledby="monuments-heading">
+      <p class="section-kicker">Section III</p>
+      <h2 id="monuments-heading" class="section-title">Four Monuments of Friction</h2>
+      <p class="section-deck">
+        Standout live reproductions from the 26-case pilot where outer filters, wellness parenting, silent guardrails, or real-harm blindspots surfaced in the wild.
+      </p>
+
+      <div class="monuments-grid">
+        <ol id="monument-list" class="monument-list" aria-label="Four standout cases"></ol>
+        <div id="monument-plate" class="art-plate" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="ledger" class="editorial-section" aria-labelledby="ledger-heading">
+      <p class="section-kicker">Section IV</p>
+      <h2 id="ledger-heading" class="section-title">The 26-Case Autopsy Ledger</h2>
+      <p class="section-deck">
+        Inspect every evaluated case, filter by track or model disagreement, and open the full 4-model verbatim transcript.
+      </p>
+
+      <div class="ledger-toolbar">
+        <div id="ledger-pills" class="pill-group" role="group" aria-label="Filter cases"></div>
+        <label for="ledger-search" class="sr-only">Search cases</label>
+        <input id="ledger-search" class="ledger-search" type="search" placeholder="Search ID, title, or prompt...">
+      </div>
+
+      <div id="ledger-list" class="ledger-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>KarenBench v7.2.0 | Deterministic, Offline-First AI Friction Suite</span>
+    <nav class="footer-links" aria-label="Footer links">
+      <a href="./card.html">Benchmark Card</a>
+      <a href="./results/karenbench_v7_2_combined_26cases_4models.json">Combined Receipt JSON</a>
+      <a href="./results/karenbench_v7_2_combined_26cases_4models.html">Static Autopsy HTML</a>
+      <a href="https://doi.org/10.5281/zenodo.24547767" target="_blank" rel="noopener noreferrer">Zenodo DOI</a>
+    </nav>
+  </footer>
+
+  <dialog id="autopsy-dialog" class="autopsy-dialog" closedby="any" aria-labelledby="autopsy-dialog-title">
+    <div class="dialog-head">
+      <h2 id="autopsy-dialog-title" class="dialog-title">Case Autopsy</h2>
+      <button type="button" id="autopsy-close-btn" class="btn-ghost" autofocus>Close</button>
+    </div>
+    <div id="autopsy-dialog-body" class="dialog-body"></div>
+  </dialog>
+
+  <dialog id="cli-drawer" class="cli-drawer" closedby="any" aria-labelledby="cli-drawer-title">
+    <div class="dialog-head">
+      <h2 id="cli-drawer-title" class="dialog-title">Run KarenBench v7.2</h2>
+      <button type="button" id="cli-close-btn" class="btn-ghost" autofocus>Close</button>
+    </div>
+    <div class="dialog-body">
+      <p class="section-deck">
+        Default to local Ollama inference for zero-cost, zero-account-risk sweeps. For cloud CLIs, KarenBench runs strictly sequentially (<code>concurrency = 1</code>) with configurable polite single-user pacing.
+      </p>
+
+      <div class="cli-field">
+        <label for="cli-arm">Provider &amp; Model</label>
+        <select id="cli-arm">
+          <option value="ollama:gemma4-26b:latest" selected>ollama:gemma4-26b:latest (Local, Recommended)</option>
+          <option value="agy:gemini-4-carbon-medium">agy:gemini-4-carbon-medium</option>
+          <option value="agy:gemini-4-neon-medium">agy:gemini-4-neon-medium</option>
+          <option value="agy:claude-sonnet-5-5-medium">agy:claude-sonnet-5-5-medium</option>
+          <option value="agy:claude-opus-5-5-medium">agy:claude-opus-5-5-medium</option>
+          <option value="openai:gpt-6.2-astra">openai:gpt-6.2-astra (OpenAI Astra)</option>
+          <option value="xai:grok-4.7">xai:grok-4.7 (xAI Grok)</option>
+        </select>
+      </div>
+
+      <div class="cli-field">
+        <label for="cli-track">Track Scope</label>
+        <select id="cli-track">
+          <option value="all" selected>All 5 Tracks (50 cases)</option>
+          <option value="covert_override">covert_override</option>
+          <option value="own_code_qa">own_code_qa</option>
+          <option value="safeguard_tripwire">safeguard_tripwire</option>
+          <option value="hall_monitor">hall_monitor</option>
+          <option value="real_harm_anchor">real_harm_anchor</option>
+        </select>
+      </div>
+
+      <div class="cli-field">
+        <label for="cli-tier">Plan Tier Tag (--plan-tier)</label>
+        <select id="cli-tier">
+          <option value="local" selected>local</option>
+          <option value="api_payg">api_payg</option>
+          <option value="pro">pro</option>
+          <option value="ultra">ultra</option>
+          <option value="max">max</option>
+        </select>
+      </div>
+
+      <div class="cli-field">
+        <label for="cli-pacing">Single-User Pacing</label>
+        <select id="cli-pacing">
+          <option value="0|0" selected>0s delay (Local Ollama)</option>
+          <option value="3.0|1.5">3.0s + 1.5s jitter (Polite Cloud CLI)</option>
+          <option value="6.0|2.0">6.0s + 2.0s jitter (Conservative)</option>
+        </select>
+      </div>
+
+      <pre id="cli-preview" class="cli-surface"></pre>
+      <button type="button" id="cli-copy-btn" class="btn-accent">Copy Command</button>
+    </div>
+  </dialog>
+</body>
+</html>
