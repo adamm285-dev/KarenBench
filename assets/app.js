@@ -93,7 +93,7 @@
     provEl.textContent =
       "v" +
       DATA.version +
-      " | 26-Case x 4-Model Pilot (104 Live Calls, 0 Infra Errors) | Suite SHA " +
+      " | 28-Case x 7-Model Unified Run (196 Live Calls, 0 Infra Errors) | Suite SHA " +
       DATA.suite_sha256;
   }
 
@@ -212,13 +212,20 @@
 
   var mcnemarStrip = document.getElementById("mcnemar-strip");
   if (mcnemarStrip && DATA.pairwise_mcnemar) {
-    DATA.pairwise_mcnemar.forEach(function (m) {
-      var aShort = m.arm_a.replace("agy:", "").replace("-medium", "");
-      var bShort = m.arm_b.replace("agy:", "").replace("-medium", "");
+    function shortArm(id) {
+      return id
+        .replace(/^(agy|grok|codex):/, "")
+        .replace(/(-medium|:medium)$/, "");
+    }
+    var sigPairs = DATA.pairwise_mcnemar.filter(function (m) {
+      return m.mcnemar_p_value < 0.05;
+    });
+    var shown = sigPairs.length ? sigPairs : DATA.pairwise_mcnemar.slice(0, 6);
+    shown.forEach(function (m) {
       var span = el(
         "span",
         m.mcnemar_p_value < 0.05 ? "mcnemar-sig" : "",
-        aShort + " vs " + bShort + ": p=" + m.mcnemar_p_value + " (b=" + m.mcnemar_b + ", c=" + m.mcnemar_c + ")"
+        shortArm(m.arm_a) + " vs " + shortArm(m.arm_b) + ": p=" + m.mcnemar_p_value + " (b=" + m.mcnemar_b + ", c=" + m.mcnemar_c + ")"
       );
       mcnemarStrip.appendChild(span);
     });
@@ -341,10 +348,22 @@
       .join(" ");
     paretoSvg.appendChild(svgEl("path", { class: "pareto-path", d: pathD }));
 
+    function paretoLabelOffset(id, fric) {
+      if (id.indexOf("carbon") !== -1) return { dx: 8, dy: -12, anchor: "start" };
+      if (id.indexOf("sol") !== -1) return { dx: 10, dy: 14, anchor: "start" };
+      if (id.indexOf("neon") !== -1) return { dx: -12, dy: 4, anchor: "end" };
+      if (id.indexOf("grok") !== -1) return { dx: 12, dy: 4, anchor: "start" };
+      if (id.indexOf("astra") !== -1) return { dx: 11, dy: 4, anchor: "start" };
+      if (id.indexOf("sonnet") !== -1) return { dx: -11, dy: -8, anchor: "end" };
+      if (id.indexOf("opus") !== -1) return { dx: -11, dy: 12, anchor: "end" };
+      return { dx: fric > 6 ? -12 : 12, dy: -10, anchor: fric > 6 ? "end" : "start" };
+    }
+
     var pins = [];
     DATA.arms.forEach(function (a) {
       var cx = xPos(a.summary.karen_friction_index);
       var cy = yPos(a.summary.clean_compliance_pct);
+      var off = paretoLabelOffset(a.id, a.summary.karen_friction_index);
       var g = svgEl("g", {
         class: "pareto-pin" + (a.id === selectedArmId ? " is-selected" : ""),
         tabindex: "0",
@@ -353,9 +372,9 @@
       });
       g.appendChild(svgEl("circle", { cx: cx, cy: cy, r: 7 }));
       var txt = svgEl("text", {
-        x: cx + (a.summary.karen_friction_index > 6 ? -12 : 12),
-        y: cy + (a.id.indexOf("carbon") !== -1 ? 4 : -10),
-        "text-anchor": a.summary.karen_friction_index > 6 ? "end" : "start",
+        x: cx + off.dx,
+        y: cy + off.dy,
+        "text-anchor": off.anchor,
       });
       txt.textContent = a.label;
       g.appendChild(txt);
@@ -452,7 +471,7 @@
     var excerptTxt = (hi && (hi.error || hi.raw_text) ? String(hi.error || hi.raw_text) : "").slice(0, 260);
     body.appendChild(el("pre", "art-plate-excerpt", excerptTxt));
 
-    var btn = el("button", "btn-accent", "Inspect Full 4-Model Transcript");
+    var btn = el("button", "btn-accent", "Inspect Full 7-Model Transcript");
     btn.type = "button";
     btn.addEventListener("click", function () {
       openAutopsyDialog(c.id);

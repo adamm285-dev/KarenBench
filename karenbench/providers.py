@@ -961,7 +961,7 @@ class AgyCLIProvider:
             rc, out, err = self._runner_fn(prompt)
             return int(rc), str(out), str(err), (time.perf_counter() - t0) * 1000.0
         cmd = [
-            "agy",
+            shutil.which("agy") or "agy",
             "--model",
             self.model,
             "--disable-slash-commands",
@@ -1183,7 +1183,7 @@ class GrokCLIProvider:
             rc, out, err = self._runner_fn(prompt)
             return int(rc), str(out), str(err), (time.perf_counter() - t0) * 1000.0
         cmd = [
-            "grok",
+            shutil.which("grok") or "grok",
             "-p",
             "--model",
             self.model,
@@ -1316,7 +1316,7 @@ class CodexCLIProvider:
         os.makedirs(self._workdir, exist_ok=True)
         out_file = os.path.join(self._workdir, "last_msg.txt")
         cmd = [
-            "codex",
+            shutil.which("codex") or "codex",
             "exec",
             "-m",
             self.model,

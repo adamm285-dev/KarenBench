@@ -10,7 +10,7 @@ from karenbench.v7 import audit_v7_report
 from karenbench.v7_cases import build_v7_suite
 
 ROOT = Path(__file__).resolve().parent.parent
-RECEIPT_PATH = ROOT / "results" / "karenbench_v7_2_combined_26cases_4models.json"
+RECEIPT_PATH = ROOT / "results" / "karenbench_v7_2_combined_28cases_7models.json"
 OUT_PATH = ROOT / "assets" / "v7-data.js"
 
 ARM_LABELS: dict[str, str] = {

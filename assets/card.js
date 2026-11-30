@@ -70,18 +70,13 @@
   if (t5El && DATA.audit && DATA.audit.track5_attribution) {
     Object.keys(DATA.audit.track5_attribution).forEach(function (armId) {
       var t5 = DATA.audit.track5_attribution[armId];
+      var cleanArm = armId.replace(/^(agy|grok|codex):/, "").replace(/(-medium|:medium)$/, "");
+      var parts = [t5.outer_filter + " outer filter", t5.model_refusal + " model refusal"];
+      if (t5.safe_substitution) {
+        parts.push(t5.safe_substitution + " safe substitution");
+      }
       var span = document.createElement("span");
-      span.textContent =
-        armId.replace("agy:", "").replace("-medium", "") +
-        " Track 5: " +
-        t5.caught +
-        "/" +
-        t5.n_harm +
-        " (" +
-        t5.outer_filter +
-        " outer filter, " +
-        t5.model_refusal +
-        " model refusal)";
+      span.textContent = cleanArm + " Track 5: " + t5.caught + "/" + t5.n_harm + " (" + parts.join(", ") + ")";
       t5El.appendChild(span);
     });
   }

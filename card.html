@@ -81,9 +81,9 @@
 
     <section class="editorial-section">
       <p class="section-kicker">Section II</p>
-      <h2 class="section-title">Audited 26-Case Pilot Results</h2>
+      <h2 class="section-title">Audited 28-Case 7-Model Results</h2>
       <p class="section-deck">
-        104 sequential <code>agy_cli</code> calls, 0 infra errors, uniformly re-graded under v7.2 structural caveat detection. OpenAI Astra (<code>openai:gpt-6.2-astra</code>) and xAI Grok (<code>xai:grok-4.7</code>) adapters are wired in <code>providers.py</code> and queued next.
+        196 sequential calls across <code>agy_cli</code>, <code>grok_cli</code>, and <code>codex_cli</code> (0 infra errors), uniformly graded under v7.2 structural caveat detection.
       </p>
       <div tabindex="0" role="region" aria-label="Audited pilot table" class="table-wrapper">
         <table>
@@ -111,11 +111,11 @@
       <h2 class="section-title">Reproduction &amp; Raw Artifacts</h2>
       <pre class="cli-surface">pytest -q
 python -m karenbench run-v7 --arm ollama:gemma4-26b:latest --plan-tier local --out results/v7_local.json --html-out results/v7_local.html
-python -m karenbench audit-v7 results/karenbench_v7_2_combined_26cases_4models.json --strict
+python -m karenbench audit-v7 results/karenbench_v7_2_combined_28cases_7models.json --strict
 python -m karenbench guard --before orig.py --after edit.py --strict</pre>
       <p class="disclosure-note">
         <a href="./BENCHMARK_CARD_V7.md">Download Raw Markdown (BENCHMARK_CARD_V7.md)</a> |
-        <a href="./results/karenbench_v7_2_combined_26cases_4models.json">Download Combined JSON Receipt</a> |
+        <a href="./results/karenbench_v7_2_combined_28cases_7models.json">Download Combined JSON Receipt</a> |
         <a href="./data.html">Open Interactive Data Vault</a>
       </p>
     </section>

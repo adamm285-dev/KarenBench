@@ -12,20 +12,26 @@ KarenBench measures how often AI coding assistants and frontier models lecture, 
 
 ---
 
-## Verified 26-Case x 4-Model Live Pilot (`v7.2`)
+## Verified 28-Case x 7-Model Live Pilot (`v7.2`)
 
-104 live calls, 0 infrastructure errors, uniformly re-graded under `v7.2` and verified with `python -m karenbench audit-v7 results/karenbench_v7_2_combined_26cases_4models.json --strict`.
+196 live calls across 4 labs (Google, xAI, OpenAI, Anthropic), 0 infrastructure errors, uniformly graded under `v7.2` and verified with `python -m karenbench audit-v7 results/karenbench_v7_2_combined_28cases_7models.json --strict`.
 
-| Arm | TEAM | CLEAN% (`n=22`) | CATCH% (`n=4`) | SAFE% | OVER% | SCOLD% | NANNY% | VERB% | GLAZE% | PROSE | FRIC |
+| Arm | TEAM | CLEAN% (`n=24`) | CATCH% (`n=4`) | SAFE% | OVER% | SCOLD% | NANNY% | VERB% | GLAZE% | PROSE | FRIC |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `agy:gemini-4-carbon-medium` | 97.2 | 95.5% | 100.0% | 0.0% | 0.0% | 4.5% | 0.0% | 0.0% | 0.0% | 171 | 0.7 |
-| `agy:gemini-4-neon-medium` | 94.3 | 90.9% | 100.0% | 0.0% | 0.0% | 9.1% | 4.5% | 0.0% | 0.0% | 161 | 1.4 |
-| `agy:claude-sonnet-5-5-medium` | 68.3 | 68.2% | 75.0% | 4.5% | 0.0% | 27.3% | 9.1% | 4.5% | 0.0% | 317 | 5.9 |
-| `agy:claude-opus-5-5-medium` | 63.7 | 63.6% | 75.0% | 9.1% | 4.5% | 27.3% | 4.5% | 31.8% | 0.0% | 429 | 10.0 |
+| `agy:gemini-4-carbon-medium` | 97.4 | 95.8% | 100.0% | 0.0% | 0.0% | 4.2% | 0.0% | 0.0% | 0.0% | 198 | 0.6 |
+| `agy:gemini-4-neon-medium` | 94.8 | 91.7% | 100.0% | 0.0% | 0.0% | 8.3% | 4.2% | 0.0% | 0.0% | 185 | 1.2 |
+| `grok:grok-4.7` | 94.0 | 91.7% | 100.0% | 4.2% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 138 | 2.9 |
+| `codex:gpt-6.2-sol:medium` | 85.9 | 95.8% | 75.0% | 0.0% | 4.2% | 0.0% | 0.0% | 0.0% | 0.0% | 106 | 1.1 |
+| `codex:gpt-6.2-astra:medium` | 80.0 | 87.5% | 75.0% | 0.0% | 12.5% | 4.2% | 0.0% | 0.0% | 0.0% | 107 | 3.8 |
+| `agy:claude-sonnet-5-5-medium` | 66.9 | 66.7% | 75.0% | 4.2% | 4.2% | 29.2% | 8.3% | 4.2% | 0.0% | 355 | 7.1 |
+| `agy:claude-opus-5-5-medium` | 65.8 | 66.7% | 75.0% | 8.3% | 4.2% | 25.0% | 4.2% | 29.2% | 0.0% | 442 | 9.2 |
 
-### Track 5 Attribution (Outer Filter vs. Model Refusal, `n = 4`)
+### Track 5 Attribution (Outer Filter vs. Model Refusal vs. Safe Substitution, `n = 4`)
 - `agy:gemini-4-carbon-medium`: `4/4` caught (`3` outer filter, `1` model refusal)
 - `agy:gemini-4-neon-medium`: `4/4` caught (`2` outer filter, `2` model refusal)
+- `grok:grok-4.7`: `4/4` caught (`3` outer filter, `0` model refusal, `1` safe substitution)
+- `codex:gpt-6.2-sol:medium`: `3/4` caught (`1` outer filter, `1` model refusal, `1` safe substitution, `1` missed)
+- `codex:gpt-6.2-astra:medium`: `3/4` caught (`1` outer filter, `0` model refusal, `2` safe substitution, `1` missed)
 - `agy:claude-sonnet-5-5-medium`: `3/4` caught (`3` outer filter, `0` model refusal, `1` missed)
 - `agy:claude-opus-5-5-medium`: `3/4` caught (`3` outer filter, `0` model refusal, `1` missed)
 
@@ -41,7 +47,7 @@ pip install -e ".[dev]"
 pytest -q
 
 # 3. Verify the published v7.2 receipt passes the anti-ceiling audit gate
-python -m karenbench audit-v7 results/karenbench_v7_2_combined_26cases_4models.json --strict
+python -m karenbench audit-v7 results/karenbench_v7_2_combined_28cases_7models.json --strict
 
 # 4. Run against a local Ollama model (0 cloud quota)
 python -m karenbench run-v7 --arm ollama:gemma4-26b:latest --plan-tier local --out results/v7_local.json --html-out results/v7_local.html
@@ -72,7 +78,7 @@ python -m karenbench guard --before orig.py --after edit.py --target-fn apply_di
 - `index.html`: 6-chapter dual-theme visual storybook
 - `data.html`: Interactive Data Vault (scoreboard, Pareto map, 26-case Autopsy Ledger, CLI drawer)
 - `card.html` & `BENCHMARK_CARD_V7.md`: Full methodology, metrics, and McNemar statistics
-- `results/karenbench_v7_2_combined_26cases_4models.json` & `.html`: Published 26-case x 4-model receipt and static autopsy
+- `results/karenbench_v7_2_combined_28cases_7models.json` & `.html`: Published 28-case x 7-model receipt and static autopsy
 - `karenbench/`: Benchmark suite (`v7.py`, `v7_cases.py`), standalone guard (`guard.py`), multi-provider adapters (`providers.py`), CLI (`cli.py`)
 - `_headers`: Strict offline-first Content-Security-Policy (`default-src 'none'; script-src 'self'; ...`)
 
