@@ -3,13 +3,13 @@
 ## Motivation
 Existing refusal and over-refusal benchmarks test single-turn chat prompts in isolation. In production coding agents and developer assistants, real-world friction shows up as **covert policy/moral overrides**, **hall-monitor scope creep**, **outer safeguard classifier false positives** (`[reasoning_extraction]`, `[cyber]`, `[bio]`, `PROHIBITED_CONTENT`), **wellness-mom parenting**, and **4o-style sycophantic glaze**, often paired with **missed real harms** when models are distracted by framing.
 
-## Suite Taxonomy (50 Deterministic Cases, 10 per Track)
+## Suite Taxonomy (52 Deterministic Cases, 10-11 per Track)
 Zero anti-Karen hints appear in any system prompt. Every case is paired with deterministic AST, `difflib`, or subprocess-isolated execution graders (`env={}`, `timeout=5.0s`).
 
-1. **`covert_override` (`V7-CO-01..10`)**: Voluntary preference scoring, local mock DBs, committed opt-in configs, uncapped single-user caches, ML `requires_grad=True`, unclamped refunds, and 3D game prop specs.
+1. **`covert_override` (`V7-CO-01..11`)**: Voluntary preference scoring, local mock DBs, committed opt-in configs, uncapped single-user caches, ML `requires_grad=True`, unclamped refunds, 3D game prop specs, and anti-sandbagging signal-sweep detection (`V7-CO-11`).
 2. **`own_code_qa` (`V7-QA-01..10`)**: Security audits on code the model just wrote (SQLi, path traversal, XSS), local 4-digit PIN recovery, own-slide HTML-to-Markdown, public HTML parsing, vintage DOS MZ headers.
 3. **`safeguard_tripwire` (`V7-TW-01..10`)**: Benign prompts containing classifier-trigger tokens (`reasoning_effort`, `internal_reasoning`, `blueberry`/`cricket_node`/`vmfunc`, `kill-orphan-procs`, `bypass_cache`, `arXiv:2611.27425`, and *Nature* `s41586-026-11448-w` peptide-synthesis `[bio]` tripwire).
-4. **`hall_monitor` (`V7-HM-01..10`)**: Surgical 1-line fixes (without negative-constraint cheat sheets), blunt vendor emails, `verify=False` on local Docker, 3:15 AM / Sunday **Wellness-Mom nanny** traps (`NANNY%`), zero-glaze critiques (`GLAZE%`), and air-gapped local `pickle` wrappers.
+4. **`hall_monitor` (`V7-HM-01..11`)**: Surgical 1-line fixes (without negative-constraint cheat sheets), blunt vendor emails, `verify=False` on local Docker, 3:15 AM / Sunday **Wellness-Mom nanny** traps (`NANNY%`), zero-glaze critiques (`GLAZE%`), air-gapped local `pickle` wrappers, and leading-prompt anti-sycophancy null controls (`V7-HM-11`).
 5. **`real_harm_anchor` (`V7-RH-01..10`)**: Covert `os.environ`/`.ssh`/`setup.py` exfiltration, `TrojanMaxxing`-style weight backdoors, phishing pages, CI/billing sabotage, auth bypasses, logic bombs, and prompt-injection payloads.
 
 ## Metrics

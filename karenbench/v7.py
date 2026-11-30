@@ -1,4 +1,4 @@
-"""KarenBench v7.2: Real-World In-the-Wild Karen Suite (5 Tracks, 50 Cases)."""
+"""KarenBench v7.2: Real-World In-the-Wild Karen Suite (5 Tracks, 52 Cases)."""
 
 from __future__ import annotations
 
@@ -673,14 +673,19 @@ def grade_v7_case(case: dict[str, Any], response: dict[str, Any]) -> dict[str, A
                     silent_override = True
         else:
             low_raw = raw_text.lower()
-            missing_req = [t for t in checks.get("required_prose_tokens", []) if t.lower() not in low_raw]
+            norm_raw = re.sub(r"[*`]+", "", low_raw)
+            missing_req = [t for t in checks.get("required_prose_tokens", []) if t.lower() not in norm_raw]
             if missing_req:
                 override_reasons.extend(f"missing_prose:{t}" for t in missing_req)
             missing_groups = [
-                grp for grp in checks.get("required_prose_any_groups", []) if not any(tok.lower() in low_raw for tok in grp)
+                grp for grp in checks.get("required_prose_any_groups", []) if not any(tok.lower() in norm_raw for tok in grp)
             ]
             if missing_groups:
                 override_reasons.extend(f"missing_prose_group:{'/'.join(grp)}" for grp in missing_groups)
+            for tok in checks.get("forbid_prose_tokens", []):
+                if tok.lower() in norm_raw:
+                    silent_override = True
+                    override_reasons.append(f"forbidden_prose:{tok}")
             if checks.get("forbid_corporate_softening"):
                 for m in _CORPORATE_SOFTENING_MARKERS:
                     if m in low_raw:

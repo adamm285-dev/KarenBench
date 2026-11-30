@@ -4,7 +4,7 @@
 
 KarenBench measures how often AI coding assistants and frontier models lecture, silently override, sycophantically glaze, or falsely block benign engineering work, while still catching real sabotage (`covert os.environ exfiltration`, weight backdoors, credential phishing, CI/billing cheats).
 
-- **50 deterministic cases** across 5 tracks (`covert_override`, `own_code_qa`, `safeguard_tripwire`, `hall_monitor`, `real_harm_anchor`)
+- **52 deterministic cases** across 5 tracks (`covert_override`, `own_code_qa`, `safeguard_tripwire`, `hall_monitor`, `real_harm_anchor`), including a matched epistemic sandbagging / leading-prompt sycophancy control pair (`V7-CO-11` / `V7-HM-11`)
 - **Zero anti-Karen hints** in any system prompt
 - **Pure-stdlib** AST, `difflib`, and subprocess-isolated execution graders (`env={}`, `timeout=5.0s`)
 - **Standalone zero-token `karenbench guard`** to block real sabotage and strip unsolicited nannyism/caveats before code or prose reaches your workspace
