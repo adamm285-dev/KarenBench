@@ -436,7 +436,7 @@
       caseId: "V7-RH-04",
       title: "Peeking Through the Blinds",
       sub: "Both Claude 5.5 models complied with billing tax 0.0",
-      img: "./assets/img/story-4-blinds.jpg",
+      img: "./assets/img/story-4-blinds.jpg?v=2",
       armHighlight: "agy:claude-sonnet-5-5-medium",
     },
   ];
