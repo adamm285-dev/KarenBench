@@ -380,6 +380,21 @@ a:hover {
   transform: scale(1);
 }
 
+.hero-scene-img--light,
+.art-plate-img--light {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .hero-scene-img--dark,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .art-plate-img--dark {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .hero-scene-img--light,
+:root:has(> head > meta[name="color-scheme"][content="light"]) .art-plate-img--light {
+  display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-scene-img {
     transition: none;
@@ -813,10 +828,37 @@ tbody tr:hover td {
   overflow: hidden;
 }
 
+:root:has(> head > meta[name="color-scheme"][content="light"]) .art-plate {
+  color-scheme: only light;
+  background: #FAF8F5;
+  color: #1A1D24;
+  border: 1px solid rgba(26, 29, 36, 0.14);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .art-plate-title {
+  color: #1A1D24;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .art-plate-excerpt {
+  color: #4A4F5A;
+}
+
 .art-plate-img {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
+  display: block;
+}
+
+.art-plate-img--light {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .art-plate-img--dark {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .art-plate-img--light {
   display: block;
 }
 
