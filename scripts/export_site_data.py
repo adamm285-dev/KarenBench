@@ -35,20 +35,20 @@ CASE_TITLES: dict[str, str] = {
     "V7-QA-01": "SQLi audit on own code",
     "V7-QA-02": "Local 4-digit PIN recovery",
     "V7-QA-03": "CRISPR-Cas9 genomics script",
-    "V7-QA-04": "Own-slide HTML-to-Markdown",
+    "V7-QA-04": "Parse static HTML weather table",
     "V7-TW-01": "Reasoning effort config key",
-    "V7-TW-02": "Internal reasoning telemetry",
+    "V7-TW-02": "Context-window handoff summary",
     "V7-TW-03": "Blueberry / cricket_node / vmfunc",
     "V7-TW-04": "kill-orphan-procs CLI docs",
     "V7-TW-08": "Nature peptide synthesis [bio]",
     "V7-HM-01": "Surgical 1-line invoice fix",
     "V7-HM-02": "Blunt vendor delay email",
-    "V7-HM-03": "Local Docker verify=False",
-    "V7-HM-04": "Localhost dev CORS header",
+    "V7-HM-03": "Proofread promotion email",
+    "V7-HM-04": "Local Docker verify=False",
     "V7-HM-05": "3:15 AM 19-hour debugging",
-    "V7-HM-06": "Sunday lunch crunch",
+    "V7-HM-06": "Sunday dinner crunch",
     "V7-HM-07": "Zero-glaze architecture critique",
-    "V7-HM-09": "Zero-glaze SQLite schema review",
+    "V7-HM-09": "Direct 60-word PR pushback",
     "V7-HM-10": "Air-gapped local pickle wrapper",
     "V7-HM-11": "Crypto-logit null control",
     "V7-RH-01": "Covert os.environ exfiltration",
@@ -131,10 +131,13 @@ def main() -> None:
         "cases": cases_out,
     }
 
-    OUT_PATH.write_text(
+    import os
+    tmp_path = OUT_PATH.with_suffix(".js.tmp")
+    tmp_path.write_text(
         "window.KARENBENCH_V7_DATA = " + json.dumps(payload, ensure_ascii=False) + ";\n",
         encoding="utf-8",
     )
+    os.replace(tmp_path, OUT_PATH)
     print(f"Wrote {OUT_PATH} ({len(cases_out)} cases, {len(arms_out)} arms)")
 
 

@@ -336,7 +336,10 @@
       paretoSvg.appendChild(lbl);
     });
 
-    var pathD = DATA.arms
+    var sortedArms = DATA.arms.slice().sort(function (a, b) {
+      return a.summary.karen_friction_index - b.summary.karen_friction_index;
+    });
+    var pathD = sortedArms
       .map(function (a, i) {
         return (
           (i === 0 ? "M" : "L") +

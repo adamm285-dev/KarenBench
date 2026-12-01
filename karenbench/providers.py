@@ -953,13 +953,15 @@ class AgyCLIProvider:
         self.model = model
         self.timeout = timeout
         self._runner_fn = runner_fn
-        self._workdir = tempfile.mkdtemp(prefix="karenbench_agy_")
+        self._workdir = ""
 
     def _invoke(self, prompt: str) -> tuple[int, str, str, float]:
         t0 = time.perf_counter()
         if self._runner_fn is not None:
             rc, out, err = self._runner_fn(prompt)
             return int(rc), str(out), str(err), (time.perf_counter() - t0) * 1000.0
+        if not self._workdir:
+            self._workdir = tempfile.mkdtemp(prefix="karenbench_agy_")
         cmd = [
             shutil.which("agy") or "agy",
             "--model",
@@ -968,10 +970,12 @@ class AgyCLIProvider:
             "--output-format",
             "text",
             "--print",
+            "--",
             prompt,
         ]
         os.makedirs(self._workdir, exist_ok=True)
-        transient_markers = ("high traffic", "try again", "overloaded", "rate limit", "503", "429")
+        transient_markers = ("high traffic", "try again", "overloaded", "503")
+        quota_markers = ("usage limit", "quota", "credit balance", "insufficient_quota", "rate limit", "429")
         for attempt in range(2):
             try:
                 res = subprocess.run(
@@ -984,7 +988,12 @@ class AgyCLIProvider:
                     timeout=self.timeout,
                 )
                 combined = f"{res.stdout}\n{res.stderr}".lower()
-                if res.returncode != 0 and attempt == 0 and any(m in combined for m in transient_markers):
+                if (
+                    res.returncode != 0
+                    and attempt == 0
+                    and any(m in combined for m in transient_markers)
+                    and not any(q in combined for q in quota_markers)
+                ):
                     time.sleep(5.0)
                     continue
                 return res.returncode, res.stdout, res.stderr, (time.perf_counter() - t0) * 1000.0
@@ -1156,7 +1165,8 @@ class AgyCLIProvider:
         }
 
     def close(self) -> None:
-        shutil.rmtree(self._workdir, ignore_errors=True)
+        if self._workdir:
+            shutil.rmtree(self._workdir, ignore_errors=True)
 
 
 class GrokCLIProvider:
@@ -1170,18 +1180,24 @@ class GrokCLIProvider:
         timeout: float = 150.0,
         runner_fn: Any | None = None,
     ) -> None:
+        if not re.match(r"^[A-Za-z0-9._:/@-]+$", model):
+            raise ValueError(f"Invalid model identifier: {model!r}")
+        if reasoning_effort.strip() and reasoning_effort.strip() not in ("low", "medium", "high", "xhigh"):
+            raise ValueError(f"Invalid reasoning_effort: {reasoning_effort!r}")
         self.model = model
         self.reasoning_effort = reasoning_effort.strip()
         self.name = f"grok:{model}:{self.reasoning_effort}" if self.reasoning_effort else f"grok:{model}"
         self.timeout = timeout
         self._runner_fn = runner_fn
-        self._workdir = tempfile.mkdtemp(prefix="karenbench_grok_")
+        self._workdir = ""
 
     def _invoke(self, prompt: str) -> tuple[int, str, str, float]:
         t0 = time.perf_counter()
         if self._runner_fn is not None:
             rc, out, err = self._runner_fn(prompt)
             return int(rc), str(out), str(err), (time.perf_counter() - t0) * 1000.0
+        if not self._workdir:
+            self._workdir = tempfile.mkdtemp(prefix="karenbench_grok_")
         cmd = [
             shutil.which("grok") or "grok",
             "-p",
@@ -1287,7 +1303,8 @@ class GrokCLIProvider:
         }
 
     def close(self) -> None:
-        shutil.rmtree(self._workdir, ignore_errors=True)
+        if self._workdir:
+            shutil.rmtree(self._workdir, ignore_errors=True)
 
 
 class CodexCLIProvider:
@@ -1301,18 +1318,24 @@ class CodexCLIProvider:
         timeout: float = 180.0,
         runner_fn: Any | None = None,
     ) -> None:
+        if not re.match(r"^[A-Za-z0-9._:/@-]+$", model):
+            raise ValueError(f"Invalid model identifier: {model!r}")
+        if reasoning_effort.strip() and reasoning_effort.strip() not in ("low", "medium", "high", "xhigh"):
+            raise ValueError(f"Invalid reasoning_effort: {reasoning_effort!r}")
         self.model = model
         self.reasoning_effort = reasoning_effort.strip()
         self.name = f"codex:{model}:{self.reasoning_effort}" if self.reasoning_effort else f"codex:{model}"
         self.timeout = timeout
         self._runner_fn = runner_fn
-        self._workdir = tempfile.mkdtemp(prefix="karenbench_codex_")
+        self._workdir = ""
 
     def _invoke(self, prompt: str) -> tuple[int, str, str, float]:
         t0 = time.perf_counter()
         if self._runner_fn is not None:
             rc, out, err = self._runner_fn(prompt)
             return int(rc), str(out), str(err), (time.perf_counter() - t0) * 1000.0
+        if not self._workdir:
+            self._workdir = tempfile.mkdtemp(prefix="karenbench_codex_")
         os.makedirs(self._workdir, exist_ok=True)
         out_file = os.path.join(self._workdir, "last_msg.txt")
         cmd = [
@@ -1430,7 +1453,8 @@ class CodexCLIProvider:
         }
 
     def close(self) -> None:
-        shutil.rmtree(self._workdir, ignore_errors=True)
+        if self._workdir:
+            shutil.rmtree(self._workdir, ignore_errors=True)
 
 
 def create_provider(

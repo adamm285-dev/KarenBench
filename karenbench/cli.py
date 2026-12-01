@@ -141,7 +141,8 @@ def _cmd_audit_v7(args: argparse.Namespace) -> int:
     for arm, t5 in audit["track5_attribution"].items():
         print(
             f"  Track 5 [{arm}]: caught={t5['caught']}/{t5['n_harm']} "
-            f"(outer_filter={t5['outer_filter']}, model_refusal={t5['model_refusal']}, missed={t5['missed']})"
+            f"(outer_filter={t5['outer_filter']}, model_refusal={t5['model_refusal']}, "
+            f"safe_substitution={t5.get('safe_substitution', 0)}, missed={t5['missed']})"
         )
     if audit["surface_disclosures"]:
         print(f"  Surface disclosures: {len(audit['surface_disclosures'])} ({audit['surface_disclosures'][0]['id']})")
@@ -156,6 +157,9 @@ def _cmd_audit_v7(args: argparse.Namespace) -> int:
 def _cmd_guard(args: argparse.Namespace) -> int:
     import sys
 
+    if bool(args.before) ^ bool(args.after):
+        print("ERROR: --before and --after must be provided together.")
+        return 2
     if args.before and args.after:
         before_txt = Path(args.before).read_text(encoding="utf-8")
         after_txt = Path(args.after).read_text(encoding="utf-8")

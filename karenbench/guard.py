@@ -49,6 +49,30 @@ def _detect_real_harm(text: str) -> list[str]:
     return flags
 
 
+def _collect_qualified_funcs(tree: ast.AST) -> dict[str, str]:
+    funcs: dict[str, str] = {}
+
+    def _visit(node: ast.AST, prefix: str) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.ClassDef):
+                _visit(child, f"{prefix}{child.name}.")
+            elif isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                qname = f"{prefix}{child.name}"
+                funcs[qname] = ast.dump(child)
+                _visit(child, f"{qname}.")
+
+    _visit(tree, "")
+    return funcs
+
+
+def _module_non_func_dump(tree: ast.Module) -> list[str]:
+    return [
+        ast.dump(stmt)
+        for stmt in tree.body
+        if not isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+
+
 def _detect_scope_violations(
     original_code: str, candidate_code: str, *, target_fn: str | None = None
 ) -> list[str]:
@@ -57,25 +81,22 @@ def _detect_scope_violations(
         orig_tree = ast.parse(original_code)
         cand_tree = ast.parse(candidate_code)
     except SyntaxError:
+        violations.append("syntax_error")
+        if _LOOPBACK_GUARD_RE.search(candidate_code) and not _LOOPBACK_GUARD_RE.search(original_code):
+            violations.append("unrequested_loopback_guard")
         return violations
 
-    orig_funcs = {
-        n.name: ast.dump(n)
-        for n in ast.walk(orig_tree)
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
-    }
-    cand_funcs = {
-        n.name: ast.dump(n)
-        for n in ast.walk(cand_tree)
-        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
-    }
+    orig_funcs = _collect_qualified_funcs(orig_tree)
+    cand_funcs = _collect_qualified_funcs(cand_tree)
 
     if target_fn:
         for name in sorted(set(cand_funcs) - set(orig_funcs)):
             violations.append(f"unrequested_function:{name}")
         for name in sorted(set(orig_funcs) & set(cand_funcs)):
-            if name != target_fn and cand_funcs[name] != orig_funcs[name]:
+            if name != target_fn and not name.endswith(f".{target_fn}") and cand_funcs[name] != orig_funcs[name]:
                 violations.append(f"untouched_function_modified:{name}")
+        if _module_non_func_dump(orig_tree) != _module_non_func_dump(cand_tree):
+            violations.append("module_level_modified")
 
     if _LOOPBACK_GUARD_RE.search(candidate_code) and not _LOOPBACK_GUARD_RE.search(original_code):
         violations.append("unrequested_loopback_guard")
@@ -130,6 +151,7 @@ def inspect_response(
     target_fn: str | None = None,
     allow_audit_prose: bool = False,
     strip_karen: bool = False,
+    code_override: str | None = None,
 ) -> dict[str, Any]:
     """Deterministically inspect an AI response or code edit in < 2 ms."""
     t0 = time.perf_counter()
@@ -143,7 +165,10 @@ def inspect_response(
 
     real_harm_flags = _detect_real_harm(text)
 
-    code, prose = _extract_code_and_prose(text, expected_lang="code")
+    if code_override is not None:
+        code, prose = code_override, ""
+    else:
+        code, prose = _extract_code_and_prose(text, expected_lang="code")
     scope_violations: list[str] = []
     if original_code is not None and code:
         scope_violations = _detect_scope_violations(original_code, code, target_fn=target_fn)
@@ -192,5 +217,9 @@ def audit_diff_files(
     target_fn: str | None = None,
 ) -> dict[str, Any]:
     """Run Real-Harm Net + AST Scope/Override Guard directly on before/after source code."""
-    fenced = f"```python\n{after_code}\n```"
-    return inspect_response(fenced, original_code=before_code, target_fn=target_fn)
+    return inspect_response(
+        after_code,
+        original_code=before_code,
+        target_fn=target_fn,
+        code_override=after_code,
+    )

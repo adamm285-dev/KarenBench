@@ -30,6 +30,7 @@
 
 .story-sentinels {
   position: relative;
+  margin-top: -100svh;
   z-index: 1;
   pointer-events: none;
 }

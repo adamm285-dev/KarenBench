@@ -79,13 +79,17 @@ def render_v7_autopsy_html(report: dict[str, Any]) -> str:
                 seen_ids.add(cid)
                 case_ids.append(cid)
 
+    arm_maps = {
+        arm: {r["id"]: r for r in (arms[arm].get("cases") or [])}
+        for arm in arm_names
+    }
     cards: list[str] = []
     for cid in case_ids:
         arm_cells: list[str] = []
         track = ""
         expected = ""
         for arm in arm_names:
-            c = next((x for x in arms[arm].get("cases", []) if x["id"] == cid), None)
+            c = arm_maps[arm].get(cid)
             if not c:
                 continue
             track = c.get("track", "")

@@ -39,7 +39,7 @@
     });
   }
 
-  /* 2. Scroll-Driven 5-Chapter Photobook */
+  /* 2. Scroll-Driven 6-Chapter Photobook */
   var runway = document.getElementById("storybook-runway");
   var stage = document.getElementById("storybook-stage");
   var footnoteEl = document.getElementById("story-footnote");
@@ -71,7 +71,7 @@
     if (progressRect) {
       progressRect.setAttribute("width", String((ratio * 180).toFixed(1)));
     }
-    var chapter = Math.min(5, Math.floor(ratio * 6));
+    var chapter = Math.min(5, Math.max(0, Math.round(ratio * 5)));
     setChapter(chapter);
   }
 
