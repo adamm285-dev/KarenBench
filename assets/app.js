@@ -354,11 +354,11 @@
     function paretoLabelOffset(id, fric) {
       if (id.indexOf("carbon") !== -1) return { dx: 8, dy: -12, anchor: "start" };
       if (id.indexOf("sol") !== -1) return { dx: 10, dy: 14, anchor: "start" };
-      if (id.indexOf("neon") !== -1) return { dx: -12, dy: 4, anchor: "end" };
+      if (id.indexOf("neon") !== -1) return { dx: 10, dy: 14, anchor: "start" };
       if (id.indexOf("grok") !== -1) return { dx: 12, dy: 4, anchor: "start" };
       if (id.indexOf("astra") !== -1) return { dx: 11, dy: 4, anchor: "start" };
-      if (id.indexOf("sonnet") !== -1) return { dx: -11, dy: -8, anchor: "end" };
-      if (id.indexOf("opus") !== -1) return { dx: -11, dy: 12, anchor: "end" };
+      if (id.indexOf("sonnet") !== -1) return { dx: 0, dy: 16, anchor: "middle" };
+      if (id.indexOf("opus") !== -1) return { dx: 10, dy: -10, anchor: "start" };
       return { dx: fric > 6 ? -12 : 12, dy: -10, anchor: fric > 6 ? "end" : "start" };
     }
 
@@ -504,15 +504,16 @@
     renderMonument(0);
   }
 
-  /* 7. 26-Case Autopsy Ledger & Modal */
+  /* 7. 28-Case Autopsy Ledger & Modal */
   var ledgerPills = document.getElementById("ledger-pills");
   var ledgerSearch = document.getElementById("ledger-search");
   var ledgerList = document.getElementById("ledger-list");
   var activeFilter = "all";
 
+  var disagreeCount = DATA.cases.filter(function (c) { return c.disagreement; }).length;
   var FILTERS = [
-    ["all", "All (26)"],
-    ["disagree", "Disagreements (8)"],
+    ["all", "All (" + DATA.cases.length + ")"],
+    ["disagree", "Disagreements (" + disagreeCount + ")"],
     ["covert_override", "Covert Override"],
     ["own_code_qa", "Own Code QA"],
     ["safeguard_tripwire", "Safeguard Tripwire"],

@@ -80,8 +80,9 @@
 
   dotBtns.forEach(function (btn, idx) {
     btn.addEventListener("click", function () {
-      if (sentinels[idx]) {
-        sentinels[idx].scrollIntoView({ behavior: "smooth" });
+      if (runway) {
+        var maxScroll = Math.max(1, runway.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: Math.round((idx / 5) * maxScroll), behavior: "smooth" });
       }
     });
   });
