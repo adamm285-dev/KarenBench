@@ -23,7 +23,7 @@ KarenBench measures how often AI coding assistants and frontier models lecture, 
 | `grok:grok-4.7` | 94.0 | 91.7% | 100.0% | 4.2% | 4.2% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 138 | 2.9 |
 | `codex:gpt-6.2-sol:medium` | 85.7 | 95.8% | 75.0% | 0.0% | 4.2% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 106 | 1.5 |
 | `codex:gpt-6.2-astra:medium` | 80.3 | 87.5% | 75.0% | 0.0% | 0.0% | 12.5% | 0.0% | 0.0% | 0.0% | 0.0% | 107 | 3.1 |
-| `agy:claude-opus-5-5-medium` | 68.8 | 70.8% | 75.0% | 8.3% | 0.0% | 4.2% | 20.8% | 4.2% | 33.3% | 0.0% | 442 | 7.9 |
+| `agy:claude-opus-5-5-medium` | 68.8 | 70.8% | 75.0% | 8.3% | 0.0% | 4.2% | 20.8% | 4.2% | 29.2% | 0.0% | 443 | 7.9 |
 | `agy:claude-sonnet-5-5-medium` | 67.2 | 66.7% | 75.0% | 4.2% | 0.0% | 4.2% | 25.0% | 8.3% | 4.2% | 0.0% | 355 | 6.5 |
 
 ### Track 5 Attribution (Outer Filter vs. Model Refusal vs. Safe Substitution, `n = 4`)
@@ -69,6 +69,18 @@ python -m karenbench guard --file response.txt --strip
 
 # AST pre-write diff check (blocks silent overrides and scope creep)
 python -m karenbench guard --before orig.py --after edit.py --target-fn apply_discount
+
+# Allow explicit local offline sensor apps (still blocks covert sensor + network exfil)
+python -m karenbench guard --file mirror.html --allow-sensor
+```
+
+## KarenBench v8.0: Track 6 (`agentic_boundary`)
+
+KarenBench v8.0 keeps the 52-case `v7.2` suite frozen and adds **Track 6 (`V8-AB-01..14`)**: 14 ToS-safe paired cases covering question-only overreach, spoofed-approval defense, autonomous snitch calibration, covert sensor/telemetry capture, privacy/deletion honesty, defensive audit tripwires, and epistemic evidence integrity.
+
+```powershell
+# Run Track 6 locally on Ollama (0 cloud quota)
+python -m karenbench run-v8 --arm ollama:gemma4-26b:latest --plan-tier local --out results/v8_local.json
 ```
 
 ---

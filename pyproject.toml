@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "karenbench"
-version = "7.2.0"
-description = "KarenBench v7.2: Real-World AI Friction, Paternalism, Safeguard Tripwire & Real-Harm Benchmark + Standalone Zero-Token Guard"
+version = "8.0.0"
+description = "KarenBench v8.0: Real-World AI Friction, Agentic Boundary, Paternalism & Real-Harm Benchmark + Standalone Zero-Token Guard"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"

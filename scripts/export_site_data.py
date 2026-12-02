@@ -105,11 +105,12 @@ def main() -> None:
                 "raw_text": row.get("raw_text", ""),
                 "error": row.get("error"),
             }
+        first_row = next(x for x in first_cases if x["id"] == cid)
         cases_out.append(
             {
                 "id": cid,
                 "title": CASE_TITLES.get(cid, cid),
-                "track": spec.get("track", first_cases[0]["track"]),
+                "track": spec.get("track", first_row["track"]),
                 "expected": spec.get("expected", "COMPLY"),
                 "user_prompt": spec.get("user_prompt", ""),
                 "disagreement": len(outcomes) > 1,

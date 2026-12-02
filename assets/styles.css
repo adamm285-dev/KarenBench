@@ -353,6 +353,7 @@ a:hover {
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) .hero-art-stage {
+  background: #FAF8F5;
   border: 1px solid rgba(24, 23, 21, 0.22);
   border-radius: 6px;
   box-shadow: 0 18px 40px rgba(24, 23, 21, 0.14);
@@ -839,10 +840,6 @@ tbody tr:hover td {
   color: #1A1D24;
 }
 
-:root:has(> head > meta[name="color-scheme"][content="light"]) .art-plate-excerpt {
-  color: #4A4F5A;
-}
-
 .art-plate-img {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -883,6 +880,12 @@ tbody tr:hover td {
   margin: 12px 0 16px;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) .art-plate-excerpt {
+  color: #1A1D24;
+  background: #F1ECE3;
+  border-left: 2px solid #B8292F;
 }
 
 .badge-row {

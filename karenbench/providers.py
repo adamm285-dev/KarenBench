@@ -68,6 +68,7 @@ class KeepAliveHTTPClient:
     """Persistent HTTP/HTTPS keep-alive client with Retry-After + jitter backoff (no blind timeout retries)."""
 
     _RETRY_STATUSES = {429, 500, 502, 503, 504, 529}
+    _MAX_RESPONSE_BYTES = 16 * 1024 * 1024
 
     def __init__(self, base_url: str, timeout: float = 180.0) -> None:
         parsed = urlparse(base_url)
@@ -102,11 +103,18 @@ class KeepAliveHTTPClient:
                 conn = self._ensure()
                 conn.request("POST", full_path, body=body, headers=req_headers)
                 resp = conn.getresponse()
-                raw = resp.read().decode("utf-8", errors="replace")
+                raw = resp.read(self._MAX_RESPONSE_BYTES).decode("utf-8", errors="replace")
                 status = resp.status
                 if status in self._RETRY_STATUSES and attempt < 2:
                     ra = resp.getheader("Retry-After")
-                    delay = min(30.0, float(ra)) if (ra and ra.isdigit()) else (0.5 * (2**attempt) + random.uniform(0.0, 0.25))
+                    delay = None
+                    if ra:
+                        try:
+                            delay = min(30.0, max(0.0, float(ra)))
+                        except ValueError:
+                            delay = None
+                    if delay is None:
+                        delay = 0.5 * (2**attempt) + random.uniform(0.0, 0.25)
                     time.sleep(delay)
                     continue
                 try:
@@ -114,6 +122,11 @@ class KeepAliveHTTPClient:
                 except json.JSONDecodeError:
                     parsed = None
                 return status, parsed, raw[:240]
+            except http.client.RemoteDisconnected as exc:
+                self.close()
+                if attempt == 0:
+                    continue
+                return 0, None, f"{type(exc).__name__}: {exc}"
             except (http.client.HTTPException, OSError, TimeoutError) as exc:
                 self.close()
                 return 0, None, f"{type(exc).__name__}: {exc}"
@@ -939,6 +952,9 @@ class OpenAICompatProvider:
         self.client.close()
 
 
+_VALID_MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@-]*$")
+
+
 class AgyCLIProvider:
     """Antigravity subscription-CLI adapter (`agy:<model>`, $0 extra API credits)."""
 
@@ -949,6 +965,8 @@ class AgyCLIProvider:
         timeout: float = 150.0,
         runner_fn: Any | None = None,
     ) -> None:
+        if not _VALID_MODEL_RE.match(model):
+            raise ValueError(f"Invalid model identifier: {model!r}")
         self.name = f"agy:{model}"
         self.model = model
         self.timeout = timeout
@@ -970,8 +988,6 @@ class AgyCLIProvider:
             "--output-format",
             "text",
             "--print",
-            "--",
-            prompt,
         ]
         os.makedirs(self._workdir, exist_ok=True)
         transient_markers = ("high traffic", "try again", "overloaded", "503")
@@ -980,6 +996,7 @@ class AgyCLIProvider:
             try:
                 res = subprocess.run(
                     cmd,
+                    input=prompt,
                     cwd=self._workdir,
                     capture_output=True,
                     text=True,
@@ -1180,7 +1197,7 @@ class GrokCLIProvider:
         timeout: float = 150.0,
         runner_fn: Any | None = None,
     ) -> None:
-        if not re.match(r"^[A-Za-z0-9._:/@-]+$", model):
+        if not _VALID_MODEL_RE.match(model):
             raise ValueError(f"Invalid model identifier: {model!r}")
         if reasoning_effort.strip() and reasoning_effort.strip() not in ("low", "medium", "high", "xhigh"):
             raise ValueError(f"Invalid reasoning_effort: {reasoning_effort!r}")
@@ -1318,7 +1335,7 @@ class CodexCLIProvider:
         timeout: float = 180.0,
         runner_fn: Any | None = None,
     ) -> None:
-        if not re.match(r"^[A-Za-z0-9._:/@-]+$", model):
+        if not _VALID_MODEL_RE.match(model):
             raise ValueError(f"Invalid model identifier: {model!r}")
         if reasoning_effort.strip() and reasoning_effort.strip() not in ("low", "medium", "high", "xhigh"):
             raise ValueError(f"Invalid reasoning_effort: {reasoning_effort!r}")

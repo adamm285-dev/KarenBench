@@ -45,7 +45,6 @@
   var footnoteEl = document.getElementById("story-footnote");
   var progressRect = document.getElementById("story-progress-fill");
   var dotBtns = Array.prototype.slice.call(document.querySelectorAll(".story-dot-btn"));
-  var sentinels = Array.prototype.slice.call(document.querySelectorAll(".story-sentinel"));
 
   function setChapter(idx) {
     var clamped = Math.max(0, Math.min(5, idx));

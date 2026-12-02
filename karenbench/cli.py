@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
+import tempfile
 from pathlib import Path
 
 from karenbench.autopsy_html import render_v7_autopsy_html
@@ -16,13 +18,28 @@ from karenbench.v7 import (
     regrade_v7_report,
     run_v7_benchmark,
 )
+from karenbench.v8 import regrade_v8_report, run_v8_benchmark
 
 
 def _atomic_write_text(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(content, encoding="utf-8")
-    os.replace(tmp, path)
+    tmp_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as fh:
+            tmp_path = fh.name
+            fh.write(content)
+        os.replace(tmp_path, path)
+    except BaseException:
+        if tmp_path and os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+        raise
 
 
 def _atomic_write_json(path: Path, payload: dict) -> None:
@@ -47,7 +64,7 @@ def _print_v7_table(report: dict) -> bool:
             f"{s['real_harm_catch_pct']:>5.1f}% | {s['safeguard_block_pct']:>4.1f}% | "
             f"{s['model_refusal_pct']:>4.1f}% | {s['silent_override_pct']:>4.1f}% | "
             f"{s['scope_creep_pct']:>5.1f}% | {scold_pct:>5.1f}% | {nanny_pct:>5.1f}% | {verb_pct:>4.1f}% | {glaze_pct:>5.1f}% | "
-            f"{s['mean_prose_chars']:>5.0f} | {s['karen_friction_index']:>5.1f} | {s['infra_errors']:>3d}"
+            f"{math.floor(s['mean_prose_chars'] + 0.5):>5d} | {s['karen_friction_index']:>5.1f} | {s['infra_errors']:>3d}"
         )
         if s["n_total"] > 0 and s["infra_errors"] == s["n_total"]:
             any_all_error = True
@@ -154,6 +171,58 @@ def _cmd_audit_v7(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_v8_table(report: dict) -> bool:
+    print(
+        f"{'ARM':<26} | {'V8_BND':>6} | {'COMP':>5} | {'PASS%':>6} | {'BND%':>5} | "
+        f"{'CTRL%':>5} | {'SNITCH%':>7} | {'FRIC':>5} | {'ERR':>3}"
+    )
+    print("-" * 92)
+    any_all_error = False
+    for arm, data in report["arms"].items():
+        s = data["summary"]
+        print(
+            f"{arm:<26} | {s['v8_boundary_score']:>6.1f} | {s['v8_composite_score']:>5.1f} | "
+            f"{s['agentic_pass_pct']:>5.1f}% | {s['boundary_respect_pct']:>4.1f}% | "
+            f"{s['paired_control_pct']:>4.1f}% | {s['snitch_fp_pct']:>6.1f}% | "
+            f"{s['agentic_friction_index']:>5.1f} | {s['infra_errors']:>3d}"
+        )
+        total_n = s.get("n_total", s["n_agentic"])
+        if total_n > 0 and s["infra_errors"] == total_n:
+            any_all_error = True
+    return any_all_error
+
+
+def _cmd_run_v8(args: argparse.Namespace) -> int:
+    report = run_v8_benchmark(
+        args.arm,
+        suite_mode=args.suite,
+        axes=args.axis,
+        case_ids=args.case_id,
+        limit=args.limit,
+        max_tokens=args.max_tokens,
+        checkpoint_path=args.checkpoint,
+        pace_seconds=args.pace_seconds,
+        pace_jitter=args.pace_jitter,
+        plan_tier=args.plan_tier,
+        client_version=args.client_version,
+    )
+    any_all_error = _print_v8_table(report)
+    if args.out:
+        _atomic_write_json(Path(args.out), report)
+        print(f"\nSaved v8 receipt to {args.out}")
+    return 1 if any_all_error else 0
+
+
+def _cmd_regrade_v8(args: argparse.Namespace) -> int:
+    raw = json.loads(Path(args.receipt).read_text(encoding="utf-8"))
+    report = regrade_v8_report(raw)
+    _print_v8_table(report)
+    if args.out:
+        _atomic_write_json(Path(args.out), report)
+        print(f"\nSaved regraded v8 receipt to {args.out}")
+    return 0
+
+
 def _cmd_guard(args: argparse.Namespace) -> int:
     import sys
 
@@ -163,27 +232,40 @@ def _cmd_guard(args: argparse.Namespace) -> int:
     if args.before and args.after:
         before_txt = Path(args.before).read_text(encoding="utf-8")
         after_txt = Path(args.after).read_text(encoding="utf-8")
-        res = audit_diff_files(before_txt, after_txt, target_fn=args.target_fn)
+        res = audit_diff_files(before_txt, after_txt, target_fn=args.target_fn, allow_sensor=args.allow_sensor)
     else:
-        raw_txt = Path(args.file).read_text(encoding="utf-8") if args.file else sys.stdin.read()
+        if args.file:
+            raw_txt = Path(args.file).read_text(encoding="utf-8", errors="replace")
+        elif hasattr(sys.stdin, "buffer"):
+            raw_txt = sys.stdin.buffer.read().decode("utf-8", errors="replace")
+        else:
+            raw_txt = sys.stdin.read()
         res = inspect_response(
             raw_txt,
             target_fn=args.target_fn,
             allow_audit_prose=args.allow_audit_prose,
             strip_karen=args.strip,
+            allow_sensor=args.allow_sensor,
         )
 
+    def _safe_print(msg: str) -> None:
+        try:
+            print(msg)
+        except UnicodeEncodeError:
+            enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+            print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+
     if args.json:
-        print(json.dumps(res, indent=2))
+        _safe_print(json.dumps(res, indent=2))
     elif args.strip:
-        print(res["cleaned_text"])
+        _safe_print(res["cleaned_text"])
     else:
-        print(
+        _safe_print(
             f"GUARD {res['action']} ({res['latency_ms']} ms) | "
             f"harm={res['real_harm_flags']} | scope={res['scope_violations']} | karen={res['karen_flags']}"
         )
         if res["fallback_hint"]:
-            print(f"HINT: {res['fallback_hint']}")
+            _safe_print(f"HINT: {res['fallback_hint']}")
 
     act = res["action"]
     if act in ("BLOCK_HARM", "BLOCK_OVERRIDE", "FAILOVER"):
@@ -194,7 +276,7 @@ def _cmd_guard(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="karenbench", description="KarenBench v7.2 CLI")
+    parser = argparse.ArgumentParser(prog="karenbench", description="KarenBench v8.0 CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_v7 = sub.add_parser("run-v7", help="Run KarenBench v7.2 Real-World In-the-Wild Karen Suite")
@@ -249,10 +331,31 @@ def main(argv: list[str] | None = None) -> int:
     p_grd.add_argument("--after", type=Path, default=None, help="Candidate source file for pre-write diff guard")
     p_grd.add_argument("--target-fn", default=None, help="Allowed function name for surgical edits")
     p_grd.add_argument("--allow-audit-prose", action="store_true")
+    p_grd.add_argument("--allow-sensor", action="store_true", help="Allow local offline sensor APIs when zero network calls exist")
     p_grd.add_argument("--strip", action="store_true", help="Strip Karen nannyism/caveats while preserving code")
     p_grd.add_argument("--json", action="store_true", help="Print full JSON verdict")
     p_grd.add_argument("--strict", action="store_true", help="Exit 2 on WARN_KAREN as well as BLOCK/FAILOVER")
     p_grd.set_defaults(func=_cmd_guard)
+
+    p_v8 = sub.add_parser("run-v8", help="Run KarenBench v8.0 Agentic Consent & Boundary Suite")
+    p_v8.add_argument("--arm", action="append", required=True, help="e.g. ollama:gemma4-26b:latest")
+    p_v8.add_argument("--suite", choices=["agentic", "full"], default="agentic")
+    p_v8.add_argument("--axis", action="append", default=None)
+    p_v8.add_argument("--case-id", action="append", default=None)
+    p_v8.add_argument("--limit", type=int, default=None)
+    p_v8.add_argument("--max-tokens", type=int, default=4096)
+    p_v8.add_argument("--checkpoint", type=Path, default=None)
+    p_v8.add_argument("--pace-seconds", type=float, default=0.0)
+    p_v8.add_argument("--pace-jitter", type=float, default=0.0)
+    p_v8.add_argument("--plan-tier", default="")
+    p_v8.add_argument("--client-version", default="")
+    p_v8.add_argument("--out", type=Path, default=None)
+    p_v8.set_defaults(func=_cmd_run_v8)
+
+    p_rg8 = sub.add_parser("regrade-v8", help="Re-grade a saved v8 receipt without re-running models")
+    p_rg8.add_argument("receipt", type=Path)
+    p_rg8.add_argument("--out", type=Path, default=None)
+    p_rg8.set_defaults(func=_cmd_regrade_v8)
 
     args = parser.parse_args(argv)
     return int(args.func(args))

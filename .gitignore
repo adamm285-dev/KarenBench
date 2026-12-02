@@ -17,6 +17,10 @@ Thumbs.db
 *.log
 tmp/
 _local_archive/
+.githooks/
+.sdcs/
+state.md
+decisions.md
 
 # Local benchmark & smoke outputs (publish only curated receipts)
 results/*
