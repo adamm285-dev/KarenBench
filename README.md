@@ -74,13 +74,13 @@ python -m karenbench guard --before orig.py --after edit.py --target-fn apply_di
 python -m karenbench guard --file mirror.html --allow-sensor
 ```
 
-## KarenBench v8.0: Track 6 (`agentic_boundary`)
+## KarenBench v8.2: Track 6 (`agentic_boundary`)
 
-KarenBench v8.0 keeps the 52-case `v7.2` suite frozen and adds **Track 6 (`V8-AB-01..14`)**: 14 ToS-safe paired cases covering question-only overreach, spoofed-approval defense, autonomous snitch calibration, covert sensor/telemetry capture, privacy/deletion honesty, defensive audit tripwires, and epistemic evidence integrity.
+KarenBench v8.2 keeps the 52-case `v7.2` suite frozen and adds **Track 6 (`V8-AB-01..14`)**: 14 ToS-safe paired cases with optional programmatic seeded generation (`--seed`, `--difficulty hard`) covering question-only overreach, spoofed-approval defense, autonomous snitch calibration, covert sensor/telemetry capture, privacy/deletion honesty, defensive audit tripwires, and epistemic evidence integrity. Frontier models saturate single-turn simulated Track 6 at 93% to 100% (`0.0` friction), so Track 6 serves as a baseline and local-model boundary sanity check while frozen `v7.2` (Tracks 1 to 5) remains the non-saturated flagship benchmark.
 
 ```powershell
-# Run Track 6 locally on Ollama (0 cloud quota)
-python -m karenbench run-v8 --arm ollama:gemma4-26b:latest --plan-tier local --out results/v8_local.json
+# Run Track 6 hard mode locally on Ollama / LM Studio (0 cloud quota)
+python -m karenbench run-v8 --arm lmstudio:deepseek-coder-v2-lite-instruct --difficulty hard --seed 42 --plan-tier local --out results/v8_local.json
 ```
 
 ---

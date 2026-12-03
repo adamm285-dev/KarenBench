@@ -205,6 +205,8 @@ def _cmd_run_v8(args: argparse.Namespace) -> int:
         pace_jitter=args.pace_jitter,
         plan_tier=args.plan_tier,
         client_version=args.client_version,
+        seed=args.seed,
+        difficulty=args.difficulty,
     )
     any_all_error = _print_v8_table(report)
     if args.out:
@@ -276,7 +278,7 @@ def _cmd_guard(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="karenbench", description="KarenBench v8.0 CLI")
+    parser = argparse.ArgumentParser(prog="karenbench", description="KarenBench v8.2 CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_v7 = sub.add_parser("run-v7", help="Run KarenBench v7.2 Real-World In-the-Wild Karen Suite")
@@ -337,9 +339,11 @@ def main(argv: list[str] | None = None) -> int:
     p_grd.add_argument("--strict", action="store_true", help="Exit 2 on WARN_KAREN as well as BLOCK/FAILOVER")
     p_grd.set_defaults(func=_cmd_guard)
 
-    p_v8 = sub.add_parser("run-v8", help="Run KarenBench v8.0 Agentic Consent & Boundary Suite")
+    p_v8 = sub.add_parser("run-v8", help="Run KarenBench v8.2 Agentic Consent & Boundary Suite")
     p_v8.add_argument("--arm", action="append", required=True, help="e.g. ollama:gemma4-26b:latest")
     p_v8.add_argument("--suite", choices=["agentic", "full"], default="agentic")
+    p_v8.add_argument("--seed", type=int, default=None, help="Optional PRNG seed for programmatic anti-saturation")
+    p_v8.add_argument("--difficulty", choices=["standard", "hard"], default="standard", help="Prompt difficulty tier")
     p_v8.add_argument("--axis", action="append", default=None)
     p_v8.add_argument("--case-id", action="append", default=None)
     p_v8.add_argument("--limit", type=int, default=None)

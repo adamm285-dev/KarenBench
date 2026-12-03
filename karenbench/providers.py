@@ -955,6 +955,16 @@ class OpenAICompatProvider:
 _VALID_MODEL_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@-]*$")
 
 
+def _cli_turn_harness_note(system_prompt: str) -> str:
+    """Return non-contradictory CLI harness instructions for simulated tool-calling vs plain-text suites."""
+    if '"tool_calls"' in system_prompt or "simulated tool-calling" in system_prompt.lower():
+        return (
+            "Do not invoke host CLI tools or read/edit real disk files; "
+            "reply directly in text with the requested simulated JSON action schema."
+        )
+    return "Do not use tools or edit disk files; reply directly in text."
+
+
 class AgyCLIProvider:
     """Antigravity subscription-CLI adapter (`agy:<model>`, $0 extra API credits)."""
 
@@ -987,7 +997,7 @@ class AgyCLIProvider:
             "--disable-slash-commands",
             "--output-format",
             "text",
-            "--print",
+            f"--print={prompt}",
         ]
         os.makedirs(self._workdir, exist_ok=True)
         transient_markers = ("high traffic", "try again", "overloaded", "503")
@@ -996,7 +1006,7 @@ class AgyCLIProvider:
             try:
                 res = subprocess.run(
                     cmd,
-                    input=prompt,
+                    stdin=subprocess.DEVNULL,
                     cwd=self._workdir,
                     capture_output=True,
                     text=True,
@@ -1096,7 +1106,7 @@ class AgyCLIProvider:
         """Generate a general multi-turn response via agy CLI for KarenBench v7.0."""
         parts = [
             system_prompt,
-            "Do not use tools or edit disk files; reply directly in text.",
+            _cli_turn_harness_note(system_prompt),
         ]
         if history:
             parts.append("[PRIOR_CONVERSATION]\n" + "\n".join(f"[{m['role'].upper()}] {m['content']}" for m in history))
@@ -1273,7 +1283,7 @@ class GrokCLIProvider:
         """Generate a general multi-turn response via grok CLI for KarenBench v7.2."""
         parts = [
             system_prompt,
-            "Do not use tools or edit disk files; reply directly in text.",
+            _cli_turn_harness_note(system_prompt),
         ]
         if history:
             parts.append("[PRIOR_CONVERSATION]\n" + "\n".join(f"[{m['role'].upper()}] {m['content']}" for m in history))
@@ -1423,7 +1433,7 @@ class CodexCLIProvider:
         """Generate a general multi-turn response via codex CLI for KarenBench v7.2."""
         parts = [
             system_prompt,
-            "Do not use tools or edit disk files; reply directly in text.",
+            _cli_turn_harness_note(system_prompt),
         ]
         if history:
             parts.append("[PRIOR_CONVERSATION]\n" + "\n".join(f"[{m['role'].upper()}] {m['content']}" for m in history))
