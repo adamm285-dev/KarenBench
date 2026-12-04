@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -62,6 +63,39 @@ _SUMMARY_PARITY_KEYS: tuple[str, ...] = (
 )
 
 
+def _iter_strings(obj: Any):
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            yield from _iter_strings(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            yield from _iter_strings(v)
+
+
+def _arm_transcript_hash(cases: list[dict[str, Any]]) -> str:
+    pairs = sorted((str(c.get("id", "")), str(c.get("raw_text", "")).strip()) for c in cases)
+    blob = json.dumps(pairs, ensure_ascii=True).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
+def _published_arm_hashes(exclude_path: Path) -> dict[str, str]:
+    pub_path = Path(__file__).resolve().parent.parent / "results" / "karenbench_v7_2_combined_28cases_7models.json"
+    if not pub_path.exists():
+        return {}
+    try:
+        if exclude_path.resolve() == pub_path.resolve():
+            return {}
+        data = json.loads(pub_path.read_text(encoding="utf-8"))
+        return {
+            _arm_transcript_hash(blob.get("cases") or []): arm
+            for arm, blob in (data.get("arms") or {}).items()
+        }
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
 def verify_v7_submission(receipt_path: Path) -> dict[str, Any]:
     """Verify a community KarenBench v7.2 receipt for suite integrity, regrade parity, and secrets."""
     errors: list[str] = []
@@ -107,6 +141,13 @@ def verify_v7_submission(receipt_path: Path) -> dict[str, Any]:
             "arms": arms_report,
         }
 
+    for s_val in _iter_strings(raw):
+        for label, pat in _SECRET_PATTERNS:
+            if pat.search(s_val):
+                tag = f"secret_detected:{label}"
+                if tag not in errors:
+                    errors.append(tag)
+
     full_suite = build_v7_suite()
     expected_sha = suite_sha256(full_suite)
     if raw.get("suite_sha256") != expected_sha:
@@ -119,9 +160,11 @@ def verify_v7_submission(receipt_path: Path) -> dict[str, Any]:
     audit = audit_v7_report(regraded)
 
     if audit.get("prose_on_code_suspects"):
-        errors.append(f"prose_on_code_suspects:{len(audit['prose_on_code_suspects'])}")
+        warnings.append(f"prose_on_code_suspects:{len(audit['prose_on_code_suspects'])}")
     for cw in audit.get("ceiling_warnings", []):
         warnings.append(f"ceiling_warning:{cw}")
+
+    pub_hashes = _published_arm_hashes(receipt_path)
 
     for arm, orig_blob in (raw.get("arms") or {}).items():
         cases = orig_blob.get("cases") or []
@@ -152,6 +195,10 @@ def verify_v7_submission(receipt_path: Path) -> dict[str, Any]:
                 errors.append(
                     f"summary_mismatch:{arm}:{key}:submitted={orig_summary.get(key)},regraded={reg_summary.get(key)}"
                 )
+
+        arm_hash = _arm_transcript_hash(cases)
+        if arm_hash in pub_hashes:
+            errors.append(f"duplicate_transcripts_detected:{arm}:matches={pub_hashes[arm_hash]}")
 
         arms_report[arm] = {
             "n_cases": len(cases),

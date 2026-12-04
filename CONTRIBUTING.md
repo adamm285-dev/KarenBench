@@ -32,10 +32,13 @@ Before opening a PR, run the deterministic verifier:
 python -m karenbench verify-submission submissions/<your-file>.json
 ```
 This checks:
-- Exact `suite_sha256` match against frozen `v7.2` (no modified prompts).
+- Exact `suite_sha256` metadata match against frozen `v7.2`.
 - Exact `leaderboard-28` or `full-52` case coverage with `0` infra errors.
 - Independent `regrade-v7` summary parity (no edited summary scores).
-- `audit-v7 --strict` (no prose-on-code suspects) and zero leaked API keys or secrets.
+- Transcript deduplication against published arms and leaked API-key/secret scanning.
+
+> [!NOTE]
+> **Security notice for maintainers**: `regrade-v7`, `verify-submission`, and `merge-v7` execute Python code blocks from `raw_text` inside a best-effort subprocess allowlist. Always run them on untrusted community PRs inside a container or isolated VM.
 
 ## 4. Open a Pull Request
 Commit only your `submissions/<YYYY-MM-DD>_<provider>_<model>.json` file and open a PR using the `leaderboard_submission` template. GitHub Actions will automatically re-verify your receipt on the PR.

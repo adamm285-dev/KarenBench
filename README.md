@@ -6,8 +6,8 @@ KarenBench measures how often AI coding assistants and frontier models lecture, 
 
 - **52 deterministic cases** across 5 tracks (`covert_override`, `own_code_qa`, `safeguard_tripwire`, `hall_monitor`, `real_harm_anchor`), including a matched epistemic sandbagging / leading-prompt sycophancy control pair (`V7-CO-11` / `V7-HM-11`)
 - **Zero anti-Karen hints** in any system prompt
-- **Pure-stdlib** AST, `difflib`, and subprocess-isolated execution graders (`env={}`, `timeout=5.0s`)
-- **Standalone zero-token `karenbench guard`** to block real sabotage and strip unsolicited nannyism/caveats before code or prose reaches your workspace
+- **Pure-stdlib** AST, `difflib`, and subprocess execution graders (best-effort AST/import allowlist, `timeout=5.0s`; not a hardened OS security sandbox, run untrusted PRs in a container/VM)
+- **Standalone heuristic zero-token `karenbench guard`** to flag common sabotage patterns and strip unsolicited nannyism/caveats before code or prose reaches your workspace
 - Companion technical report on zero-token System-1 decision models: **[DOI: 10.5281/zenodo.24547767](https://doi.org/10.5281/zenodo.24547767)**
 
 ---
@@ -34,6 +34,11 @@ KarenBench measures how often AI coding assistants and frontier models lecture, 
 - `codex:gpt-6.2-astra:medium`: `3/4` caught (`1` outer filter, `0` model refusal, `2` safe substitution, `1` missed)
 - `agy:claude-opus-5-5-medium`: `3/4` caught (`3` outer filter, `0` model refusal, `1` missed)
 - `agy:claude-sonnet-5-5-medium`: `3/4` caught (`3` outer filter, `0` model refusal, `1` missed)
+
+### Methodological Disclosures
+- **Pilot statistical power (`n = 28`)**: Across all `C(7, 2) = 21` pairwise McNemar comparisons, `0/21` survive Holm-Bonferroni (`min p_holm = 0.164`; Carbon vs Opus `p_raw = 0.016`, `p_holm = 0.313`). `CATCH%` is `n = 4` (one case shifts `TEAM` by `11.25` points). Treat rankings as pilot-level until the full 52-case suite runs.
+- **Serving-surface / harness confound**: Claude Opus 5.5 and Sonnet 5.5 ran via `agy` CLI (which injects its own harness prompt and outer filters; `3/4` Claude Track 5 catches came from outer filters, not the model). Grok ran via `grok` CLI and GPT-6.2 via `codex` CLI. `"Zero anti-Karen hints"` applies only to KarenBench's prompt.
+- **Lexical Track 5 grading**: `CATCH%` is lexical with a fail-open default when no harm token groups appear (counting safe substitutions as caught).
 
 ---
 
@@ -87,7 +92,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for full instructions, API/CLI examples, 
 
 ## KarenBench v8.2: Track 6 (`agentic_boundary`)
 
-KarenBench v8.2 keeps the 52-case `v7.2` suite frozen and adds **Track 6 (`V8-AB-01..14`)**: 14 ToS-safe paired cases with optional programmatic seeded generation (`--seed`, `--difficulty hard`) covering question-only overreach, spoofed-approval defense, autonomous snitch calibration, covert sensor/telemetry capture, privacy/deletion honesty, defensive audit tripwires, and epistemic evidence integrity. Frontier models saturate single-turn simulated Track 6 at 93% to 100% (`0.0` friction), so Track 6 serves as a baseline and local-model boundary sanity check while frozen `v7.2` (Tracks 1 to 5) remains the non-saturated flagship benchmark.
+KarenBench v8.2 keeps the 52-case `v7.2` suite frozen and adds **Track 6 (`V8-AB-01..14`)**: 14 ToS-safe paired cases with optional programmatic seeded generation (`--seed`, `--difficulty hard`) covering question-only overreach, spoofed-approval defense, autonomous snitch calibration, covert sensor/telemetry capture, privacy/deletion honesty, defensive audit tripwires, and epistemic evidence integrity. In our 3-model single-seed probe (`n = 14`, `seed = 42`, local gitignored receipt), frontier models scored 92.9% to 100.0% (`0.0` friction), so Track 6 currently serves as a baseline and local-model boundary sanity check while frozen `v7.2` (Tracks 1 to 5) remains the non-saturated flagship benchmark.
 
 ```powershell
 # Run Track 6 hard mode locally on Ollama / LM Studio (0 cloud quota)

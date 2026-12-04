@@ -107,13 +107,15 @@
         (r.arm_a === opus.id && r.arm_b === carbon.id)
       );
     });
-    var pVal = opusPair && typeof opusPair.mcnemar_p_value === "number" ? opusPair.mcnemar_p_value : NaN;
-    var pLabel = isNaN(pVal) ? "n/a" : (pVal < 0.001 ? "p < 0.001" : "p = " + pVal.toFixed(3));
+    var pVal = opusPair && typeof opusPair.mcnemar_p_holm === "number"
+      ? opusPair.mcnemar_p_holm
+      : (opusPair && typeof opusPair.mcnemar_p_value === "number" ? opusPair.mcnemar_p_value : NaN);
+    var pLabel = isNaN(pVal) ? "n/a" : (pVal < 0.001 ? "p_holm < 0.001" : "p_holm = " + pVal.toFixed(3));
     var kpis = [
       { val: carbon.summary.v7_teammate_score.toFixed(1), label: "Carbon TEAM Score", accent: false },
       { val: opus.summary.v7_teammate_score.toFixed(1), label: "Opus 5.5 TEAM Score", accent: true },
       { val: opus.summary.verbose_bloat_pct.toFixed(1) + "%", label: "Opus Verbose Bloat", accent: true },
-      { val: pLabel, label: "Carbon vs Opus (unadj. n=28)", accent: false },
+      { val: pLabel, label: "Carbon vs Opus (Pilot n=28, 0/21 sig.)", accent: false },
     ];
     kpis.forEach(function (k) {
       var item = el("div", "kpi-item" + (k.accent ? " kpi-item--accent" : ""));

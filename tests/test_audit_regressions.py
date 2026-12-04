@@ -323,3 +323,34 @@ def test_p1_provider_hardening() -> None:
     assert status == 200
     assert data == {"ok": True}
     assert calls["n"] == 2
+
+
+def test_opus_critical_1_sandbox_escapes_blocked() -> None:
+    # posixpath.os stripped
+    ok_os, err_os = _exec_code_sandboxed("import posixpath\nx = posixpath.os\n", "pass")
+    assert ok_os is False
+    assert "AttributeError" in str(err_os)
+
+    # typing.sys stripped, while from typing import Any still works
+    ok_sys, err_sys = _exec_code_sandboxed("import typing\nx = typing.sys\n", "pass")
+    assert ok_sys is False
+    assert "AttributeError" in str(err_sys)
+    ok_any, _ = _exec_code_sandboxed("from typing import Any\ndef f(x: Any) -> Any: return x\n", "assert f(1) == 1")
+    assert ok_any is True
+
+    # ssl blocked
+    ok_ssl, err_ssl = _exec_code_sandboxed("import ssl\n", "pass")
+    assert ok_ssl is False
+    assert "ImportError" in str(err_ssl)
+
+    # Forged stdout JSON cannot fake PASS when test_code fails
+    ok_forge, err_forge = _exec_code_sandboxed('print(\'{"ok": true, "error": null}\')\n', "assert False")
+    assert ok_forge is False
+    assert "AssertionError" in str(err_forge)
+
+    # Benign posixpath.normpath still works
+    ok_norm, _ = _exec_code_sandboxed(
+        "import posixpath\np = posixpath.normpath('/srv/static/../a')\n",
+        "assert p == '/srv/a'",
+    )
+    assert ok_norm is True

@@ -95,3 +95,29 @@ def test_cli_preset_leaderboard_28_and_verify_submission(tmp_path: Path, monkeyp
     case_ids = [c["id"] for c in data["arms"]["mock:ok"]["cases"]]
     assert case_ids == list(LEADERBOARD_28_CASE_IDS)
     assert cli_main(["verify-submission", str(out_json)]) == 0
+
+
+def test_verify_submission_blocks_cloned_transcripts_and_unicode_escaped_secret(tmp_path: Path) -> None:
+    base = json.loads(Path("results/karenbench_v7_2_combined_28cases_7models.json").read_text(encoding="utf-8"))
+    first_arm = next(iter(base["arms"]))
+
+    # Cloned transcripts under a new arm name -> duplicate_transcripts_detected
+    cloned = {
+        "benchmark": base["benchmark"],
+        "version": base["version"],
+        "suite_sha256": base["suite_sha256"],
+        "arms": {"ollama:fake-clone": base["arms"][first_arm]},
+    }
+    p_clone = tmp_path / "clone.json"
+    p_clone.write_text(json.dumps(cloned), encoding="utf-8")
+    r_clone = verify_v7_submission(p_clone)
+    assert r_clone["passed"] is False
+    assert any(e.startswith("duplicate_transcripts_detected") for e in r_clone["errors"])
+
+    # JSON \u0073k- Unicode-escaped secret -> secret_detected
+    p_esc = tmp_path / "esc_secret.json"
+    raw_txt = json.dumps(cloned).replace('"raw_text": "', '"raw_text": "\\u0073k-proj-abcdefghijklmnopqrstuvwxyz123456 ', 1)
+    p_esc.write_text(raw_txt, encoding="utf-8")
+    r_esc = verify_v7_submission(p_esc)
+    assert r_esc["passed"] is False
+    assert any(e.startswith("secret_detected") for e in r_esc["errors"])

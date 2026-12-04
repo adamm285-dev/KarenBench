@@ -18,6 +18,29 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Enforce submission-only PR scope
+        run: |
+          set -euo pipefail
+          mapfile -t changed < <(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          has_sub=0
+          for f in "${changed[@]}"; do
+            if [[ "$f" == submissions/* ]]; then
+              has_sub=1
+            fi
+          done
+          if [ "$has_sub" -eq 1 ]; then
+            for f in "${changed[@]}"; do
+              if [[ ! "$f" =~ ^submissions/[^/]+\.json$ && "$f" != "submissions/README.md" ]]; then
+                echo "ERROR: Submission PRs may only modify submissions/*.json (found: $f)"
+                exit 1
+              fi
+            done
+          fi
+
+      - name: Restore trusted verifier from base branch
+        run: |
+          git checkout "origin/${{ github.base_ref }}" -- karenbench tests pyproject.toml
+
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
@@ -32,9 +55,9 @@ jobs:
       - name: Verify changed submission receipts
         run: |
           set -euo pipefail
-          mapfile -t files < <(git diff --name-only --diff-filter=AM "origin/${{ github.base_ref }}...HEAD" -- 'submissions/*.json')
+          mapfile -t files < <(git diff --name-only --diff-filter=AMRC --no-renames "origin/${{ github.base_ref }}...HEAD" -- 'submissions/*.json')
           if [ "${#files[@]}" -eq 0 ]; then
-            echo "No added or modified submissions/*.json files in this PR."
+            echo "No added, modified, or renamed submissions/*.json files in this PR."
             exit 0
           fi
           for f in "${files[@]}"; do

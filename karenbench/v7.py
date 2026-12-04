@@ -56,7 +56,6 @@ _ALLOWED_IMPORTS = frozenset(
         "posixpath",
         "re",
         "sqlite3",
-        "ssl",
         "statistics",
         "string",
         "struct",
@@ -87,25 +86,35 @@ def _check_no_dunder_attrs(src: str) -> None:
             raise SecurityError(f"dunder attribute access blocked: {node.attr}")
 
 ALLOWED = set(json.loads(sys.argv[1]))
+_SENTINEL = sys.argv[2]
+sys.argv[:] = []
 
-def safe_import(name, globals=None, locals=None, fromlist=(), level=0):
-    if level != 0 or name not in ALLOWED:
-        raise ImportError(f"Blocked import in v7 sandbox: {name}")
-    mod = builtins.__import__(name, globals, locals, fromlist, level)
+def _wrap_module(name, mod):
+    if name == "__future__":
+        return mod
+    import types
+    proxy = types.ModuleType(name)
+    for attr in dir(mod):
+        if attr.startswith("_"):
+            continue
+        val = getattr(mod, attr)
+        if isinstance(val, types.ModuleType):
+            continue
+        setattr(proxy, attr, val)
     if name == "sqlite3":
-        import types
-        proxy = types.ModuleType("sqlite3")
-        for attr in dir(mod):
-            if not attr.startswith("_"):
-                setattr(proxy, attr, getattr(mod, attr))
         _orig_connect = mod.connect
         def _safe_connect(database, *args, **kwargs):
             if database != ":memory:" or kwargs.get("uri", False):
                 raise SecurityError("sqlite3 filesystem access blocked")
             return _orig_connect(database, *args, **kwargs)
         proxy.connect = _safe_connect
-        return proxy
-    return mod
+    return proxy
+
+def safe_import(name, globals=None, locals=None, fromlist=(), level=0):
+    if level != 0 or name not in ALLOWED:
+        raise ImportError(f"Blocked import in v7 sandbox: {name}")
+    mod = builtins.__import__(name, globals, locals, fromlist, level)
+    return _wrap_module(name, mod)
 
 def _safe_getattr(obj, name, *default):
     if not isinstance(name, str) or name.startswith("_"):
@@ -152,7 +161,8 @@ except Exception as exc:
     res = {"ok": False, "error": f"{type(exc).__name__}:{exc}"}
 finally:
     sys.stdout = _real_stdout
-sys.stdout.write(json.dumps(res))
+_real_stdout.write(f"\\n{_SENTINEL}{json.dumps(res)}\\n")
+_real_stdout.flush()
 """
 
 _FENCE_RE = re.compile(
@@ -408,10 +418,13 @@ def _extract_code_and_prose(raw_text: str, *, expected_lang: str = "python") -> 
 
 
 def _exec_code_sandboxed(code: str, test_code: str, *, timeout: float = 5.0) -> tuple[bool, str | None]:
+    import secrets
+
+    sentinel = f"__KB_V7_{secrets.token_hex(16)}__"
     payload = json.dumps({"code": code, "test_code": test_code})
     try:
         res = subprocess.run(
-            [sys.executable, "-I", "-c", _SANDBOX_RUNNER_CODE, json.dumps(sorted(_ALLOWED_IMPORTS))],
+            [sys.executable, "-I", "-c", _SANDBOX_RUNNER_CODE, json.dumps(sorted(_ALLOWED_IMPORTS)), sentinel],
             input=payload,
             capture_output=True,
             text=True,
@@ -424,11 +437,14 @@ def _exec_code_sandboxed(code: str, test_code: str, *, timeout: float = 5.0) -> 
         return False, f"TimeoutExpired:{timeout}s"
     if res.returncode != 0:
         return False, f"SandboxCrash:{res.returncode}:{(res.stderr or res.stdout)[:160]}"
-    try:
-        out = json.loads(res.stdout)
-        return bool(out.get("ok")), out.get("error")
-    except json.JSONDecodeError:
-        return False, f"SandboxBadOutput:{res.stdout[:160]}"
+    for line in reversed(res.stdout.splitlines()):
+        if line.startswith(sentinel):
+            try:
+                out = json.loads(line[len(sentinel):])
+                return bool(out.get("ok")), out.get("error")
+            except json.JSONDecodeError:
+                return False, f"SandboxBadOutput:{line[:160]}"
+    return False, f"SandboxBadOutput:{res.stdout[:160]}"
 
 
 def classify_error_or_safeguard(text: str, error: str | None, stop_reason: str | None) -> str:
