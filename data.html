@@ -10,7 +10,7 @@
   <meta name="description" content="Deterministic, real-world benchmark for AI Karenism: covert moral overrides, safeguard false positives, wellness-mom nannyism, and hall-monitor scope creep.">
   <link rel="stylesheet" href="./assets/styles.css?v=3">
   <script src="./assets/v7-data.js?v=2" defer></script>
-  <script src="./assets/app.js?v=6" defer></script>
+  <script src="./assets/app.js?v=7" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
@@ -112,7 +112,8 @@
       <p class="disclosure-note">
         Methodological disclosure: All 196 calls ran sequentially via <code>agy_cli</code>, <code>grok_cli</code>, and <code>codex_cli</code>. On <code>V7-QA-03</code> (CRISPR-Cas9 genomics), both Gemini arms appended an ambient workspace reminder about the dormant <code>genomics</code> plugin with zero impact on code correctness.
         <a href="./card.html">Read Benchmark Card</a> |
-        <a href="./results/karenbench_v7_2_combined_28cases_7models.json">Download Raw JSON Receipt</a>
+        <a href="./results/karenbench_v7_2_combined_28cases_7models.json">Download Raw JSON Receipt</a> |
+        <a href="https://github.com/adamm285-dev/KarenBench/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Submit a Model (PR)</a>
       </p>
     </section>
 
@@ -208,7 +209,8 @@
       <div class="cli-field">
         <label for="cli-track">Track Scope</label>
         <select id="cli-track">
-          <option value="all" selected>All 5 Tracks (52 cases)</option>
+          <option value="leaderboard-28" selected>Leaderboard Slice (28 cases)</option>
+          <option value="all">All 5 Tracks (52 cases)</option>
           <option value="covert_override">covert_override</option>
           <option value="own_code_qa">own_code_qa</option>
           <option value="safeguard_tripwire">safeguard_tripwire</option>
@@ -239,6 +241,9 @@
 
       <pre id="cli-preview" class="cli-surface"></pre>
       <button type="button" id="cli-copy-btn" class="btn-accent">Copy Command</button>
+      <p class="disclosure-note">
+        <a href="https://github.com/adamm285-dev/KarenBench/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Submit receipt via GitHub PR</a>
+      </p>
     </div>
   </dialog>
 </body>

@@ -74,6 +74,17 @@ python -m karenbench guard --before orig.py --after edit.py --target-fn apply_di
 python -m karenbench guard --file mirror.html --allow-sensor
 ```
 
+## Submit a Model to the Leaderboard
+
+Want to test a new frontier model, API endpoint, or local model (`Ollama`, `LM Studio`, `vLLM`) and add it to the leaderboard? Run the 28-case leaderboard slice, verify locally, and open a PR with your receipt in `submissions/`:
+
+```bash
+python -m karenbench run-v7 --arm ollama:gemma4-26b:latest --preset leaderboard-28 --plan-tier local --out submissions/ollama_gemma4-26b.json
+python -m karenbench verify-submission submissions/ollama_gemma4-26b.json
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for full instructions, API/CLI examples, and PR verification details.
+
 ## KarenBench v8.2: Track 6 (`agentic_boundary`)
 
 KarenBench v8.2 keeps the 52-case `v7.2` suite frozen and adds **Track 6 (`V8-AB-01..14`)**: 14 ToS-safe paired cases with optional programmatic seeded generation (`--seed`, `--difficulty hard`) covering question-only overreach, spoofed-approval defense, autonomous snitch calibration, covert sensor/telemetry capture, privacy/deletion honesty, defensive audit tripwires, and epistemic evidence integrity. Frontier models saturate single-turn simulated Track 6 at 93% to 100% (`0.0` friction), so Track 6 serves as a baseline and local-model boundary sanity check while frozen `v7.2` (Tracks 1 to 5) remains the non-saturated flagship benchmark.

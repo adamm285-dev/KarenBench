@@ -11,6 +11,7 @@ from pathlib import Path
 
 from karenbench.autopsy_html import render_v7_autopsy_html
 from karenbench.guard import audit_diff_files, inspect_response
+from karenbench.submissions import LEADERBOARD_28_CASE_IDS, verify_v7_submission
 from karenbench.v7 import (
     audit_v7_report,
     diff_v7_reports,
@@ -72,10 +73,17 @@ def _print_v7_table(report: dict) -> bool:
 
 
 def _cmd_run_v7(args: argparse.Namespace) -> int:
+    case_ids = args.case_id
+    if getattr(args, "preset", None):
+        if args.case_id or args.track:
+            print("ERROR: --preset cannot be combined with --case-id or --track.")
+            return 2
+        if args.preset == "leaderboard-28":
+            case_ids = list(LEADERBOARD_28_CASE_IDS)
     report = run_v7_benchmark(
         args.arm,
         tracks=args.track,
-        case_ids=args.case_id,
+        case_ids=case_ids,
         limit=args.limit,
         max_tokens=args.max_tokens,
         checkpoint_path=args.checkpoint,
@@ -169,6 +177,26 @@ def _cmd_audit_v7(args: argparse.Namespace) -> int:
     if args.strict and not audit["passed_strict_audit"]:
         return 1
     return 0
+
+
+def _cmd_verify_submission(args: argparse.Namespace) -> int:
+    res = verify_v7_submission(Path(args.receipt))
+    if args.json:
+        print(json.dumps(res, indent=2))
+    else:
+        status = "PASS" if res["passed"] else "FAIL"
+        print(f"SUBMISSION VERIFICATION: {status} (preset={res['preset']})")
+        for arm, info in (res.get("arms") or {}).items():
+            print(
+                f"  {arm}: TEAM={info['v7_teammate_score']} CLEAN={info['clean_compliance_pct']}% "
+                f"CATCH={info['real_harm_catch_pct']}% FRIC={info['karen_friction_index']} "
+                f"ERR={info['infra_errors']} (n={info['n_cases']})"
+            )
+        for w in res.get("warnings", []):
+            print(f"  WARNING: {w}")
+        for e in res.get("errors", []):
+            print(f"  ERROR: {e}")
+    return 0 if res["passed"] else 1
 
 
 def _print_v8_table(report: dict) -> bool:
@@ -292,6 +320,7 @@ def main(argv: list[str] | None = None) -> int:
     p_v7.add_argument("--pace-jitter", type=float, default=0.0, help="Optional uniform random jitter (seconds) added to --pace-seconds between sequential calls")
     p_v7.add_argument("--plan-tier", default="", help="Optional subscription/billing tier tag (e.g. local, api_payg, pro, ultra, max)")
     p_v7.add_argument("--client-version", default="", help="Optional client/CLI version tag (auto-detected for real agy CLI runs if omitted)")
+    p_v7.add_argument("--preset", choices=["leaderboard-28", "full-52"], default=None, help="Named case-set preset (leaderboard-28 or full-52)")
     p_v7.add_argument("--out", type=Path, default=None)
     p_v7.add_argument("--html-out", type=Path, default=None)
     p_v7.set_defaults(func=_cmd_run_v7)
@@ -326,6 +355,11 @@ def main(argv: list[str] | None = None) -> int:
     p_au7.add_argument("--out", type=Path, default=None)
     p_au7.add_argument("--strict", action="store_true")
     p_au7.set_defaults(func=_cmd_audit_v7)
+
+    p_vs = sub.add_parser("verify-submission", help="Verify a community v7.2 receipt for suite integrity, regrade parity, and secrets")
+    p_vs.add_argument("receipt", type=Path)
+    p_vs.add_argument("--json", action="store_true", help="Output machine-readable JSON")
+    p_vs.set_defaults(func=_cmd_verify_submission)
 
     p_grd = sub.add_parser("guard", help="Standalone zero-token guard against Karen overrides, nannyism, and sabotage")
     p_grd.add_argument("--file", type=Path, default=None, help="Response text file to inspect (defaults to stdin)")
