@@ -435,7 +435,8 @@
   .story-copy-col {
     grid-column: 1;
     grid-row: 2;
-    padding: 16px 16px 8px;
+    padding: 16px 16px 88px;
+    overflow-y: auto;
     align-items: start;
   }
   .story-chrome {
