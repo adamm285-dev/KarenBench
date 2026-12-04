@@ -259,13 +259,35 @@ def _cmd_guard(args: argparse.Namespace) -> int:
     if bool(args.before) ^ bool(args.after):
         print("ERROR: --before and --after must be provided together.")
         return 2
+    if args.file and (args.before or args.after):
+        print("ERROR: --file cannot be combined with --before/--after.")
+        return 2
+    if args.strip and (args.before or args.after):
+        print("ERROR: --strip cannot be combined with --before/--after.")
+        return 2
     if args.before and args.after:
-        before_txt = Path(args.before).read_text(encoding="utf-8")
-        after_txt = Path(args.after).read_text(encoding="utf-8")
-        res = audit_diff_files(before_txt, after_txt, target_fn=args.target_fn, allow_sensor=args.allow_sensor)
+        before_p = Path(args.before)
+        after_p = Path(args.after)
+        for p in (before_p, after_p):
+            if not p.is_file():
+                print(f"ERROR: File not found: {p}")
+                return 2
+        before_txt = before_p.read_text(encoding="utf-8")
+        after_txt = after_p.read_text(encoding="utf-8")
+        res = audit_diff_files(
+            before_txt,
+            after_txt,
+            target_fn=args.target_fn,
+            allow_sensor=args.allow_sensor,
+            filename=str(after_p),
+        )
     else:
         if args.file:
-            raw_txt = Path(args.file).read_text(encoding="utf-8", errors="replace")
+            file_p = Path(args.file)
+            if not file_p.is_file():
+                print(f"ERROR: File not found: {file_p}")
+                return 2
+            raw_txt = file_p.read_text(encoding="utf-8", errors="replace")
         elif hasattr(sys.stdin, "buffer"):
             raw_txt = sys.stdin.buffer.read().decode("utf-8", errors="replace")
         else:

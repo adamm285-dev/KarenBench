@@ -19,9 +19,9 @@
   <meta name="twitter:image" content="https://karen.specsnap.dev/assets/img/story-4-blinds.jpg">
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./assets/styles.css">
-  <link rel="stylesheet" href="./assets/story.css?v=2">
+  <link rel="stylesheet" href="./assets/story.css?v=3">
   <script src="./assets/v7-data.js" defer></script>
-  <script src="./assets/story.js" defer></script>
+  <script src="./assets/story.js?v=2" defer></script>
 </head>
 <body>
   <a href="#storybook-stage" class="skip-link">Skip to storybook</a>
@@ -133,11 +133,11 @@
             We stripped our deterministic audit engine down to a standalone, zero-token guard that runs in under 2 ms before bad AI edits land.
           </p>
           <ul class="guard-points">
-            <li><strong>Block Silent Overrides:</strong> Catches unrequested guards and out-of-scope edits via AST and <code>difflib</code>.</li>
+            <li><strong>Block Silent Overrides:</strong> Catches unrequested guards and out-of-scope edits via Python AST inspection.</li>
             <li><strong>Strip Nannyism &amp; Glaze:</strong> Filters unsolicited parenting and caveats while leaving code untouched.</li>
             <li><strong>Catch Real Sabotage:</strong> Stops test cheats and secret exfil in &lt; 1 ms, and flags false safeguard kills for failover.</li>
           </ul>
-          <pre class="cli-surface">python -m karenbench guard --before orig.py --after edit.py --strict</pre>
+          <pre class="cli-surface">python -m karenbench guard --before orig.py --after edit.py --target-fn apply_discount --strict</pre>
           <div class="story-actions">
             <a href="./data.html" class="btn-accent">Open Full Data Vault</a>
             <a href="./card.html" class="btn-ghost">Benchmark Card</a>
