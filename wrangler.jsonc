@@ -1,0 +1,14 @@
+{
+  "name": "karenbench",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist-site"
+  },
+  "routes": [
+    {
+      "pattern": "karen.specsnap.dev",
+      "custom_domain": true
+    }
+  ]
+}

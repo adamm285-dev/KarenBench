@@ -354,3 +354,23 @@ def test_opus_critical_1_sandbox_escapes_blocked() -> None:
         "assert p == '/srv/a'",
     )
     assert ok_norm is True
+
+
+def test_build_site_bundle_isolates_public_assets(tmp_path: Path) -> None:
+    from scripts.build_site_bundle import build_bundle
+
+    repo_root = Path(__file__).resolve().parent.parent
+    out_dir = tmp_path / "dist-site"
+    copied = build_bundle(repo_root, out_dir)
+
+    assert "index.html" in copied
+    assert "data.html" in copied
+    assert "card.html" in copied
+    assert "BENCHMARK_CARD_V7.md" in copied
+    assert "_headers" in copied
+    assert "assets/img/story-4-blinds.jpg" in copied
+    assert "results/karenbench_v7_2_combined_28cases_7models.json" in copied
+
+    for forbidden in ("BENCHMARK_CARD_V8.md", "state.md", "decisions.md", "karenbench"):
+        assert not (out_dir / forbidden).exists()
+    assert not list((out_dir / "results").glob("*v8*"))

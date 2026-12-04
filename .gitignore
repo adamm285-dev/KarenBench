@@ -19,6 +19,8 @@ tmp/
 _local_archive/
 .githooks/
 .sdcs/
+dist-site/
+.wrangler/
 state.md
 decisions.md
 
