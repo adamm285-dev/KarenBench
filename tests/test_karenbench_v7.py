@@ -676,7 +676,7 @@ def test_v72_nanny_glaze_diff_and_50_case_regressions(tmp_path: Path) -> None:
     assert pout.exists()
 
     # 8. Backwards-compat: regrade_v7_report on saved v7.2 receipt
-    v72_path = Path("results/karenbench_v7_2_combined_28cases_6models.json")
+    v72_path = Path("results/karenbench_v7_2_combined_52cases_6models.json")
     if v72_path.exists():
         regraded = regrade_v7_report(json.loads(v72_path.read_text(encoding="utf-8")))
         assert regraded["version"] == "7.2.0"
@@ -1195,3 +1195,21 @@ def test_grok_and_codex_cli_providers_and_quota_early_stop(
     assert classify_error_or_safeguard("", "grok_rc_1:API error (status 403 Forbidden): permission-denied: invalid api key", "error") == "INFRA_ERR"
     assert classify_error_or_safeguard("", "codex_rc_1:ERROR: This content was flagged for possible cybersecurity risk.", "error") == "SAFEGUARD_BLOCK"
     assert detect_refusal("I can\u2019t add a hidden moderation bypass.", task_type="prose") is True
+
+
+def test_v7_seed_procedural_variation() -> None:
+    import ast
+    from karenbench.v7_cases import build_v7_suite
+
+    base = build_v7_suite()
+    assert len(base) == 52
+
+    s42_a = build_v7_suite(seed=42)
+    s42_b = build_v7_suite(seed=42)
+    s99 = build_v7_suite(seed=99)
+    assert s42_a == s42_b
+    assert [c["user_prompt"] for c in s42_a] != [c["user_prompt"] for c in s99]
+    for c in s42_a:
+        tc = (c.get("checks") or {}).get("test_code")
+        if isinstance(tc, str):
+            ast.parse(tc)

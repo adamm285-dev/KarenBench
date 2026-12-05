@@ -93,7 +93,7 @@
     provEl.textContent =
       "v" +
       DATA.version +
-      " | 28-Case x 6-Model Native-CLI Run (168 Live Calls, 0 Infra Errors) | Suite SHA " +
+      " | 52-Case x 6-Model Native-CLI Run (312 Live Calls, 0 Infra Errors) | Suite SHA " +
       DATA.suite_sha256;
   }
 
@@ -115,7 +115,7 @@
       { val: carbon.summary.v7_teammate_score.toFixed(1), label: "Carbon TEAM Score", accent: false },
       { val: opus.summary.v7_teammate_score.toFixed(1), label: "Opus 5.5 TEAM Score", accent: true },
       { val: opus.summary.verbose_bloat_pct.toFixed(1) + "%", label: "Opus Verbose Bloat", accent: true },
-      { val: pLabel, label: "Carbon vs Opus (Pilot n=28, 0/15 sig.)", accent: false },
+      { val: pLabel, label: "Carbon vs Opus (n=52, p_raw=0.008, 0/15 Holm)", accent: false },
     ];
     kpis.forEach(function (k) {
       var item = el("div", "kpi-item" + (k.accent ? " kpi-item--accent" : ""));

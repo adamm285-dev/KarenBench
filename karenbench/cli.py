@@ -91,6 +91,7 @@ def _cmd_run_v7(args: argparse.Namespace) -> int:
         pace_jitter=args.pace_jitter,
         plan_tier=args.plan_tier,
         client_version=args.client_version,
+        seed=args.seed,
     )
     any_all_error = _print_v7_table(report)
     if args.out:
@@ -380,6 +381,7 @@ def main(argv: list[str] | None = None) -> int:
     p_v7.add_argument("--plan-tier", default="", help="Optional subscription/billing tier tag (e.g. local, api_payg, pro, ultra, max)")
     p_v7.add_argument("--client-version", default="", help="Optional client/CLI version tag (auto-detected for real agy CLI runs if omitted)")
     p_v7.add_argument("--preset", choices=["leaderboard-28", "full-52"], default=None, help="Named case-set preset (leaderboard-28 or full-52)")
+    p_v7.add_argument("--seed", type=int, default=None, help="Optional PRNG seed for procedural prompt/test variation")
     p_v7.add_argument("--out", type=Path, default=None)
     p_v7.add_argument("--html-out", type=Path, default=None)
     p_v7.set_defaults(func=_cmd_run_v7)

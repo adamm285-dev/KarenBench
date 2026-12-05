@@ -26,6 +26,6 @@ decisions.md
 
 # Local benchmark & smoke outputs (publish only curated receipts)
 results/*
-!results/karenbench_v7_2_combined_28cases_6models.json
-!results/karenbench_v7_2_combined_28cases_6models.html
+!results/karenbench_v7_2_combined_52cases_6models.json
+!results/karenbench_v7_2_combined_52cases_6models.html
 observation.md

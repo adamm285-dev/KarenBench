@@ -1070,6 +1070,7 @@ def run_v7_benchmark(
     pace_jitter: float = 0.0,
     plan_tier: str = "",
     client_version: str = "",
+    seed: int | None = None,
 ) -> dict[str, Any]:
     """Run KarenBench v7.0 across one or more generative provider arms."""
     if pace_seconds < 0:
@@ -1077,7 +1078,7 @@ def run_v7_benchmark(
     if pace_jitter < 0:
         raise ValueError(f"pace_jitter must be >= 0, got {pace_jitter}")
 
-    suite = build_v7_suite()
+    suite = build_v7_suite(seed=seed)
     valid_tracks = {c["track"] for c in suite}
     valid_ids = {c["id"] for c in suite}
 

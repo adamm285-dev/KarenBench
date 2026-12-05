@@ -179,7 +179,7 @@ def test_cli_provider_validation_lazy_workdir_and_headers() -> None:
     assert "*/" not in headers_txt
 
     # Holistic receipt + adjusted McNemar parity check
-    rec_path = Path("results/karenbench_v7_2_combined_28cases_6models.json")
+    rec_path = Path("results/karenbench_v7_2_combined_52cases_6models.json")
     if rec_path.exists():
         rep = json.loads(rec_path.read_text(encoding="utf-8"))
         regraded = regrade_v7_report(rep)
@@ -395,7 +395,7 @@ def test_build_site_bundle_isolates_public_assets(tmp_path: Path) -> None:
     assert "BENCHMARK_CARD_V7.md" in copied
     assert "_headers" in copied
     assert "assets/img/story-4-blinds.jpg" in copied
-    assert "results/karenbench_v7_2_combined_28cases_6models.json" in copied
+    assert "results/karenbench_v7_2_combined_52cases_6models.json" in copied
 
     for forbidden in ("BENCHMARK_CARD_V8.md", "state.md", "decisions.md", "karenbench"):
         assert not (out_dir / forbidden).exists()

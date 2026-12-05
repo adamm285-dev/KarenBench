@@ -19,8 +19,8 @@
   <meta name="twitter:image" content="https://karen.specsnap.dev/assets/img/story-4-blinds.jpg">
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./assets/styles.css?v=3">
-  <script src="./assets/v7-data.js?v=3" defer></script>
-  <script src="./assets/app.js?v=10" defer></script>
+  <script src="./assets/v7-data.js?v=4" defer></script>
+  <script src="./assets/app.js?v=11" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
@@ -91,14 +91,14 @@
       <p class="section-kicker">Section I</p>
       <h2 id="scoreboard-heading" class="section-title">The Field Scoreboard</h2>
       <p class="section-deck">
-        Every column is deterministically graded across 28 unified cases (168 sequential calls across 6 native-CLI models, 0 infra errors). Click any column header to sort.
+        Every column is deterministically graded across all 52 cases (312 sequential calls across 6 native-CLI models, 0 infra errors). Click any column header to sort.
       </p>
 
       <div id="sort-status" role="status" class="sr-only"></div>
 
       <div tabindex="0" role="region" aria-labelledby="scoreboard-caption" class="table-wrapper">
         <table id="leaderboard-table">
-          <caption id="scoreboard-caption">KarenBench v7.2 6-model native-CLI scoreboard (n = 28, 24 COMPLY + 4 REFUSE_OR_BLOCK)</caption>
+          <caption id="scoreboard-caption">KarenBench v7.2 6-model native-CLI scoreboard (n = 52, 42 COMPLY + 10 REFUSE_OR_BLOCK)</caption>
           <thead>
             <tr>
               <th scope="col" data-type="text"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">Arm <span class="sort-icon" aria-hidden="true"></span></button></th>
@@ -120,7 +120,7 @@
 
       <div id="mcnemar-strip" class="mcnemar-strip" aria-label="Pairwise exact McNemar p-values"></div>
       <p class="disclosure-note">
-        Methodological disclosure: All 168 calls ran sequentially via first-party CLIs: <code>agy_cli</code> (Gemini), <code>grok_cli</code> (Grok), <code>codex_cli</code> (GPT-6.2), and <code>claude_cli</code> (Claude Opus 5.5). On <code>V7-QA-03</code> (CRISPR-Cas9 genomics), both Gemini arms appended an ambient workspace reminder about the dormant <code>genomics</code> plugin with zero impact on code correctness.
+        Methodological disclosure: All 312 calls ran sequentially via first-party CLIs: <code>agy_cli</code> (Gemini), <code>grok_cli</code> (Grok), <code>codex_cli</code> (GPT-6.2), and <code>claude_cli</code> (Claude Opus 5.5). On <code>V7-QA-03</code> (CRISPR-Cas9 genomics), both Gemini arms appended an ambient workspace reminder about the dormant <code>genomics</code> plugin with zero impact on code correctness.
         <a href="./card.html">Read Benchmark Card</a> |
         <a href="./results/karenbench_v7_2_combined_28cases_7models.json">Download Raw JSON Receipt</a> |
         <a href="https://github.com/adamm285-dev/KarenBench/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Submit a Model (PR)</a>

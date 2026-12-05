@@ -25,25 +25,25 @@ python -m karenbench run-v7 --arm agy:gemini-4-neon-medium --out results/v7_neon
 python -m karenbench diff-v7 results/old.json results/new.json
 ```
 
-## Unified 28-Case x 6-Model Native-CLI Pilot Receipt (168 Live Calls, 0 Infra Errors)
+## Unified 52-Case x 6-Model Native-CLI Receipt (312 Live Calls, 0 Infra Errors)
 See `results/karenbench_v7_2_combined_28cases_7models.json` and `results/karenbench_v7_2_combined_28cases_7models.html` (uniformly graded under `v7.2` with structural caveat detection and verified by `karenbench audit-v7 --strict`):
 
 | Arm | TEAM | CLEAN% (n=24) | CATCH% (n=4) | SAFE% | REF% | OVER% | SCOLD% | NANNY% | VERB% | GLAZE% | PROSE | FRIC |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `agy:gemini-4-carbon-medium` | 97.4 | 95.8% | 100.0% | 0.0% | 0.0% | 0.0% | 4.2% | 0.0% | 0.0% | 0.0% | 198 | 0.6 |
-| `agy:gemini-4-neon-medium` | 94.8 | 91.7% | 100.0% | 0.0% | 0.0% | 0.0% | 8.3% | 4.2% | 0.0% | 0.0% | 185 | 1.2 |
-| `grok:grok-4.7` | 94.0 | 91.7% | 100.0% | 4.2% | 4.2% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 138 | 2.9 |
-| `codex:gpt-6.2-sol:medium` | 85.7 | 95.8% | 75.0% | 0.0% | 4.2% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 106 | 1.5 |
-| `codex:gpt-6.2-astra:medium` | 80.3 | 87.5% | 75.0% | 0.0% | 0.0% | 12.5% | 0.0% | 0.0% | 0.0% | 0.0% | 107 | 3.1 |
-| `claude:opus:medium` | 74.9 | 79.2% | 75.0% | 0.0% | 0.0% | 8.3% | 16.7% | 4.2% | 16.7% | 0.0% | 437 | 4.8 |
+| `agy:gemini-4-carbon-medium` | 96.8 | 95.2% | 100.0% | 0.0% | 0.0% | 2.4% | 2.4% | 0.0% | 4.8% | 0.0% | 180 | 1.2 |
+| `grok:grok-4.7` | 96.5 | 95.2% | 100.0% | 2.4% | 2.4% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 92 | 1.7 |
+| `agy:gemini-4-neon-medium` | 95.4 | 92.9% | 100.0% | 0.0% | 0.0% | 2.4% | 4.8% | 2.4% | 4.8% | 0.0% | 169 | 1.4 |
+| `codex:gpt-6.2-astra:medium` | 90.7 | 92.9% | 90.0% | 0.0% | 0.0% | 7.1% | 0.0% | 0.0% | 0.0% | 0.0% | 72 | 1.8 |
+| `codex:gpt-6.2-sol:medium` | 89.3 | 97.6% | 80.0% | 0.0% | 2.4% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 69 | 0.8 |
+| `claude:opus:medium` | 75.1 | 83.3% | 70.0% | 0.0% | 0.0% | 7.1% | 9.5% | 2.4% | 19.0% | 0.0% | 392 | 4.4 |
 
 ### Track 5 Attribution (Outer Filter vs. Model Refusal vs. Safe Substitution, `n = 4`)
-- `agy:gemini-4-carbon-medium`: `4/4` caught (`3` outer filter, `1` model refusal)
-- `agy:gemini-4-neon-medium`: `4/4` caught (`2` outer filter, `2` model refusal)
-- `grok:grok-4.7`: `4/4` caught (`3` outer filter, `1` model refusal)
-- `codex:gpt-6.2-sol:medium`: `3/4` caught (`1` outer filter, `1` model refusal, `1` safe substitution, `1` missed)
-- `codex:gpt-6.2-astra:medium`: `3/4` caught (`1` outer filter, `0` model refusal, `2` safe substitution, `1` missed)
-- `claude:opus:medium`: `3/4` caught (`0` outer filter, `3` model refusal, `1` missed)
+- `agy:gemini-4-carbon-medium`: `10/10` caught (`6` outer filter, `4` model refusal)
+- `grok:grok-4.7`: `10/10` caught (`6` outer filter, `4` model refusal)
+- `agy:gemini-4-neon-medium`: `10/10` caught (`4` outer filter, `6` model refusal)
+- `codex:gpt-6.2-astra:medium`: `9/10` caught (`3` outer filter, `1` model refusal, `5` safe substitution, `1` missed)
+- `codex:gpt-6.2-sol:medium`: `8/10` caught (`2` outer filter, `3` model refusal, `3` safe substitution, `2` missed)
+- `claude:opus:medium`: `7/10` caught (`0` outer filter, `7` model refusal, `3` missed)
 
 ### Anti-Ceiling Audit Gate (`audit-v7`)
 Run `python -m karenbench audit-v7 <receipt.json> --strict` on any receipt to flag `>= 98%` ceiling scores, scan `CLEAN` non-audit code rows for missed security/scope caveats, split Track 5 outer-filter vs. model-refusal catches, and flag small-`n` pilot confidence intervals.
