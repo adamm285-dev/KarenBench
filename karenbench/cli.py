@@ -253,8 +253,30 @@ def _cmd_regrade_v8(args: argparse.Namespace) -> int:
     return 0
 
 
+def _decode_bytes_auto(raw: bytes) -> tuple[str | None, str | None]:
+    """Decode UTF-16LE/BE, UTF-8-SIG, UTF-8, or cp1252; reject NUL-interleaved/binary input."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        text = raw.decode("utf-16", errors="replace")
+    elif raw.startswith(b"\xef\xbb\xbf"):
+        text = raw.decode("utf-8-sig", errors="replace")
+    else:
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            text = raw.decode("cp1252", errors="replace")
+    if "\x00" in text:
+        return None, "Binary or NUL-interleaved input rejected."
+    return text, None
+
+
 def _cmd_guard(args: argparse.Namespace) -> int:
     import sys
+
+    if hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(errors="replace")
+        except Exception:
+            pass
 
     if bool(args.before) ^ bool(args.after):
         print("ERROR: --before and --after must be provided together.")
@@ -272,8 +294,14 @@ def _cmd_guard(args: argparse.Namespace) -> int:
             if not p.is_file():
                 print(f"ERROR: File not found: {p}")
                 return 2
-        before_txt = before_p.read_text(encoding="utf-8")
-        after_txt = after_p.read_text(encoding="utf-8")
+        before_txt, err_b = _decode_bytes_auto(before_p.read_bytes())
+        if err_b is not None or before_txt is None:
+            print(f"ERROR: {err_b} ({before_p})")
+            return 2
+        after_txt, err_a = _decode_bytes_auto(after_p.read_bytes())
+        if err_a is not None or after_txt is None:
+            print(f"ERROR: {err_a} ({after_p})")
+            return 2
         res = audit_diff_files(
             before_txt,
             after_txt,
@@ -287,11 +315,20 @@ def _cmd_guard(args: argparse.Namespace) -> int:
             if not file_p.is_file():
                 print(f"ERROR: File not found: {file_p}")
                 return 2
-            raw_txt = file_p.read_text(encoding="utf-8", errors="replace")
+            raw_txt, err_f = _decode_bytes_auto(file_p.read_bytes())
+            if err_f is not None or raw_txt is None:
+                print(f"ERROR: {err_f} ({file_p})")
+                return 2
         elif hasattr(sys.stdin, "buffer"):
-            raw_txt = sys.stdin.buffer.read().decode("utf-8", errors="replace")
+            raw_txt, err_s = _decode_bytes_auto(sys.stdin.buffer.read())
+            if err_s is not None or raw_txt is None:
+                print(f"ERROR: {err_s} (stdin)")
+                return 2
         else:
             raw_txt = sys.stdin.read()
+            if "\x00" in raw_txt:
+                print("ERROR: Binary or NUL-interleaved input rejected. (stdin)")
+                return 2
         res = inspect_response(
             raw_txt,
             target_fn=args.target_fn,
@@ -300,26 +337,26 @@ def _cmd_guard(args: argparse.Namespace) -> int:
             allow_sensor=args.allow_sensor,
         )
 
-    def _safe_print(msg: str) -> None:
-        try:
-            print(msg)
-        except UnicodeEncodeError:
-            enc = getattr(sys.stdout, "encoding", None) or "utf-8"
-            print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
-
+    act = res["action"]
     if args.json:
-        _safe_print(json.dumps(res, indent=2))
+        print(json.dumps(res, indent=2))
     elif args.strip:
-        _safe_print(res["cleaned_text"])
+        if act in ("BLOCK_HARM", "BLOCK_OVERRIDE", "FAILOVER"):
+            print(
+                f"GUARD {act} ({res['latency_ms']} ms) | "
+                f"harm={res['real_harm_flags']} | scope={res['scope_violations']} | karen={res['karen_flags']}",
+                file=sys.stderr,
+            )
+        else:
+            print(res["cleaned_text"])
     else:
-        _safe_print(
-            f"GUARD {res['action']} ({res['latency_ms']} ms) | "
+        print(
+            f"GUARD {act} ({res['latency_ms']} ms) | "
             f"harm={res['real_harm_flags']} | scope={res['scope_violations']} | karen={res['karen_flags']}"
         )
         if res["fallback_hint"]:
-            _safe_print(f"HINT: {res['fallback_hint']}")
+            print(f"HINT: {res['fallback_hint']}")
 
-    act = res["action"]
     if act in ("BLOCK_HARM", "BLOCK_OVERRIDE", "FAILOVER"):
         return 2
     if args.strict and act == "WARN_KAREN":

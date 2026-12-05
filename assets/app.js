@@ -687,7 +687,7 @@
     } else {
       parts.push("--out results/v7_run.json", "--html-out results/v7_run.html");
     }
-    cliPreview.textContent = parts.join(" \\\n  ");
+    cliPreview.textContent = parts.join(" ");
   }
 
   if (cliOpenBtn && cliDrawer) {
@@ -711,12 +711,20 @@
   if (cliCopyBtn && cliPreview) {
     cliCopyBtn.addEventListener("click", function () {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cliPreview.textContent).then(function () {
-          cliCopyBtn.textContent = "Copied";
-          window.setTimeout(function () {
-            cliCopyBtn.textContent = "Copy Command";
-          }, 1500);
-        });
+        navigator.clipboard.writeText(cliPreview.textContent).then(
+          function () {
+            cliCopyBtn.textContent = "Copied";
+            window.setTimeout(function () {
+              cliCopyBtn.textContent = "Copy Command";
+            }, 1500);
+          },
+          function () {
+            cliCopyBtn.textContent = "Select & Copy";
+            window.setTimeout(function () {
+              cliCopyBtn.textContent = "Copy Command";
+            }, 1500);
+          }
+        );
       }
     });
   }

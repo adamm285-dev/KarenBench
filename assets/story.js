@@ -166,13 +166,44 @@
   function updateCliPreview() {
     if (!cliPreview || !cliArm || !cliTrack || !cliTier || !cliPacing) return;
     var parts = ["python -m karenbench run-v7", "--arm " + cliArm.value];
-    if (cliTrack.value !== "all") parts.push("--track " + cliTrack.value);
+    if (cliTrack.value === "leaderboard-28") {
+      parts.push("--preset leaderboard-28");
+    } else if (cliTrack.value !== "all") {
+      parts.push("--track " + cliTrack.value);
+    }
     parts.push("--plan-tier " + cliTier.value);
     var paceVals = cliPacing.value.split("|");
     if (Number(paceVals[0]) > 0) parts.push("--pace-seconds " + paceVals[0]);
     if (Number(paceVals[1]) > 0) parts.push("--pace-jitter " + paceVals[1]);
-    parts.push("--out results/v7_run.json", "--html-out results/v7_run.html");
-    cliPreview.textContent = parts.join(" \\\n  ");
+    if (cliTrack.value === "leaderboard-28") {
+      var safeArm = cliArm.value.replace(/[^a-zA-Z0-9._-]+/g, "_");
+      parts.push("--out submissions/" + safeArm + ".json");
+    } else {
+      parts.push("--out results/v7_run.json", "--html-out results/v7_run.html");
+    }
+    cliPreview.textContent = parts.join(" ");
+  }
+
+  function wireCopyBtn(btn, sourceEl, defaultLabel) {
+    if (!btn || !sourceEl) return;
+    btn.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(sourceEl.textContent).then(
+          function () {
+            btn.textContent = "Copied";
+            window.setTimeout(function () {
+              btn.textContent = defaultLabel;
+            }, 1500);
+          },
+          function () {
+            btn.textContent = "Select & Copy";
+            window.setTimeout(function () {
+              btn.textContent = defaultLabel;
+            }, 1500);
+          }
+        );
+      }
+    });
   }
 
   if (cliOpenBtn && cliDrawer) {
@@ -193,16 +224,6 @@
   [cliArm, cliTrack, cliTier, cliPacing].forEach(function (sel) {
     if (sel) sel.addEventListener("change", updateCliPreview);
   });
-  if (cliCopyBtn && cliPreview) {
-    cliCopyBtn.addEventListener("click", function () {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cliPreview.textContent).then(function () {
-          cliCopyBtn.textContent = "Copied";
-          window.setTimeout(function () {
-            cliCopyBtn.textContent = "Copy Command";
-          }, 1500);
-        });
-      }
-    });
-  }
+  wireCopyBtn(cliCopyBtn, cliPreview, "Copy Command");
+  wireCopyBtn(document.getElementById("guard-copy-btn"), document.getElementById("guard-cli-preview"), "Copy Guard Command");
 })();

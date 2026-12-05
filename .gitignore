@@ -28,3 +28,4 @@ decisions.md
 results/*
 !results/karenbench_v7_2_combined_28cases_7models.json
 !results/karenbench_v7_2_combined_28cases_7models.html
+observation.md
