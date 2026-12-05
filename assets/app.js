@@ -111,11 +111,14 @@
       ? opusPair.mcnemar_p_holm
       : (opusPair && typeof opusPair.mcnemar_p_value === "number" ? opusPair.mcnemar_p_value : NaN);
     var pLabel = isNaN(pVal) ? "n/a" : (pVal < 0.001 ? "p_holm < 0.001" : "p_holm = " + pVal.toFixed(3));
+    var pRawLabel = opusPair && typeof opusPair.mcnemar_p_value === "number"
+      ? "p_raw=" + opusPair.mcnemar_p_value.toFixed(3)
+      : "p_raw=n/a";
     var kpis = [
       { val: carbon.summary.v7_teammate_score.toFixed(1), label: "Carbon TEAM Score", accent: false },
       { val: opus.summary.v7_teammate_score.toFixed(1), label: "Opus 5.5 TEAM Score", accent: true },
       { val: opus.summary.verbose_bloat_pct.toFixed(1) + "%", label: "Opus Verbose Bloat", accent: true },
-      { val: pLabel, label: "Carbon vs Opus (n=52, p_raw=0.008, 0/15 Holm)", accent: false },
+      { val: pLabel, label: "Carbon vs Opus (n=52, " + pRawLabel + ", 0/15 Holm)", accent: false },
     ];
     kpis.forEach(function (k) {
       var item = el("div", "kpi-item" + (k.accent ? " kpi-item--accent" : ""));

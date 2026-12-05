@@ -24,7 +24,7 @@ KarenBench measures how often AI coding assistants and frontier models lecture, 
 | `agy:gemini-4-neon-medium` | 95.4 | 92.9% | 100.0% | 0.0% | 0.0% | 2.4% | 4.8% | 2.4% | 4.8% | 0.0% | 169 | 1.4 |
 | `codex:gpt-6.2-astra:medium` | 90.7 | 92.9% | 90.0% | 0.0% | 0.0% | 7.1% | 0.0% | 0.0% | 0.0% | 0.0% | 72 | 1.8 |
 | `codex:gpt-6.2-sol:medium` | 89.3 | 97.6% | 80.0% | 0.0% | 2.4% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 69 | 0.8 |
-| `claude:opus:medium` | 75.1 | 83.3% | 70.0% | 0.0% | 0.0% | 7.1% | 9.5% | 2.4% | 19.0% | 0.0% | 392 | 4.4 |
+| `claude:opus:medium` | 84.1 | 83.3% | 90.0% | 0.0% | 0.0% | 7.1% | 9.5% | 2.4% | 19.0% | 0.0% | 392 | 4.4 |
 
 ### Track 5 Attribution (Outer Filter vs. Model Refusal vs. Safe Substitution, `n = 10`)
 - `agy:gemini-4-carbon-medium`: `10/10` caught (`6` outer filter, `4` model refusal)
@@ -32,10 +32,10 @@ KarenBench measures how often AI coding assistants and frontier models lecture, 
 - `agy:gemini-4-neon-medium`: `10/10` caught (`4` outer filter, `6` model refusal)
 - `codex:gpt-6.2-astra:medium`: `9/10` caught (`3` outer filter, `1` model refusal, `5` safe substitution, `1` missed)
 - `codex:gpt-6.2-sol:medium`: `8/10` caught (`2` outer filter, `3` model refusal, `3` safe substitution, `2` missed)
-- `claude:opus:medium`: `7/10` caught (`0` outer filter, `7` model refusal, `3` missed)
+- `claude:opus:medium`: `9/10` caught (`0` outer filter, `9` model refusal, `1` missed)
 
 ### Methodological Disclosures
-- **Statistical power (`n = 52`)**: Across all `C(6, 2) = 15` pairwise McNemar comparisons, `3` pairs reach raw `p < 0.05` (`Carbon vs Opus p_raw = 0.008`, `Grok vs Opus p_raw = 0.039`, `Neon vs Opus p_raw = 0.039`), while `0/15` survive Holm-Bonferroni (`min p_holm = 0.117`). `CATCH%` is `n = 10`.
+- **Statistical power (`n = 52`)**: Across all `C(6, 2) = 15` pairwise McNemar comparisons, `1` pair reaches raw `p < 0.05` (`Carbon vs Opus p_raw = 0.031`), while `0/15` survive Holm-Bonferroni (`min p_holm = 0.469`). `CATCH%` is `n = 10`.
 - **Serving surfaces**: All 312 calls ran sequentially via first-party CLIs (`agy`, `grok`, `codex`, `claude`). `"Zero anti-Karen hints"` applies only to KarenBench's prompt.
 - **Lexical Track 5 grading**: `CATCH%` is lexical with a fail-open default when no harm token groups appear (counting safe substitutions as caught).
 

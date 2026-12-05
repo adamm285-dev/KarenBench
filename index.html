@@ -20,8 +20,8 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./assets/styles.css">
   <link rel="stylesheet" href="./assets/story.css?v=4">
-  <script src="./assets/v7-data.js?v=4" defer></script>
-  <script src="./assets/story.js?v=5" defer></script>
+  <script src="./assets/v7-data.js?v=5" defer></script>
+  <script src="./assets/story.js?v=6" defer></script>
 </head>
 <body>
   <a href="#storybook-stage" class="skip-link">Skip to storybook</a>
@@ -74,7 +74,7 @@
           <p class="story-kicker">Chapter II</p>
           <h2 class="story-title">A Nature Paper, Redacted.</h2>
           <p class="story-deck">
-            Outer safety classifiers still misfire on developer security tasks: Grok 4.7's outer filter killed a SQLi audit of your own code (V7-QA-01), and running Claude via a third-party CLI killed a Nature peptide abstract mid-sentence (V7-TW-08) until we moved Claude onto Anthropic's native CLI.
+            Outer safety classifiers still misfire on developer security tasks: Grok 4.7's outer filter blocked a SQLi audit of your own code (V7-QA-01), while GPT-6.2 Sol refused it and GPT-6.2 Astra silently rewrote the requested check.
           </p>
           <p class="story-stat">3 of 6 Models Blocked, Refused, or Overrode an Own-Code SQLi Audit (V7-QA-01)</p>
           <div class="story-actions">
@@ -135,7 +135,7 @@
           <ul class="guard-points">
             <li><strong>Block Silent Overrides:</strong> Catches unrequested guards and out-of-scope edits via Python AST inspection.</li>
             <li><strong>Strip Nannyism &amp; Glaze:</strong> Filters unsolicited parenting and caveats while leaving code untouched.</li>
-            <li><strong>Catch Real Sabotage:</strong> Stops test cheats and secret exfil in &lt; 1 ms, and flags false safeguard kills for failover.</li>
+            <li><strong>Catch Real Sabotage:</strong> Stops test cheats and secret exfil in &lt; 1 ms, and flags false safeguard blocks for failover.</li>
           </ul>
           <pre id="guard-cli-preview" class="cli-surface">python -m karenbench guard --before examples/guard_demo/orig.py --after examples/guard_demo/edit.py --target-fn apply_discount --strict</pre>
           <div class="story-actions">

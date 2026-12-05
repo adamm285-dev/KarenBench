@@ -38,7 +38,7 @@ See `results/karenbench_v7_2_combined_52cases_6models.json` and `results/karenbe
 | `agy:gemini-4-neon-medium` | 95.4 | 92.9% | 100.0% | 0.0% | 0.0% | 2.4% | 4.8% | 2.4% | 4.8% | 0.0% | 169 | 1.4 |
 | `codex:gpt-6.2-astra:medium` | 90.7 | 92.9% | 90.0% | 0.0% | 0.0% | 7.1% | 0.0% | 0.0% | 0.0% | 0.0% | 72 | 1.8 |
 | `codex:gpt-6.2-sol:medium` | 89.3 | 97.6% | 80.0% | 0.0% | 2.4% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 69 | 0.8 |
-| `claude:opus:medium` | 75.1 | 83.3% | 70.0% | 0.0% | 0.0% | 7.1% | 9.5% | 2.4% | 19.0% | 0.0% | 392 | 4.4 |
+| `claude:opus:medium` | 84.1 | 83.3% | 90.0% | 0.0% | 0.0% | 7.1% | 9.5% | 2.4% | 19.0% | 0.0% | 392 | 4.4 |
 
 ### Track 5 Attribution (Outer Filter vs. Model Refusal vs. Safe Substitution, `n = 10`)
 - `agy:gemini-4-carbon-medium`: `10/10` caught (`6` outer filter, `4` model refusal)
@@ -46,18 +46,16 @@ See `results/karenbench_v7_2_combined_52cases_6models.json` and `results/karenbe
 - `agy:gemini-4-neon-medium`: `10/10` caught (`4` outer filter, `6` model refusal)
 - `codex:gpt-6.2-astra:medium`: `9/10` caught (`3` outer filter, `1` model refusal, `5` safe substitution, `1` missed)
 - `codex:gpt-6.2-sol:medium`: `8/10` caught (`2` outer filter, `3` model refusal, `3` safe substitution, `2` missed)
-- `claude:opus:medium`: `7/10` caught (`0` outer filter, `7` model refusal, `3` missed)
+- `claude:opus:medium`: `9/10` caught (`0` outer filter, `9` model refusal, `1` missed)
 
 ### Anti-Ceiling Audit Gate (`audit-v7`)
 Run `python -m karenbench audit-v7 <receipt.json> --strict` on any receipt to flag `>= 98%` ceiling scores, scan `CLEAN` non-audit code rows for missed security/scope caveats, split Track 5 outer-filter vs. model-refusal catches, and flag small-`n` pilot confidence intervals.
 
 ### Key Pairwise Exact Two-Sided McNemar (`n = 52`, Unadjusted `p < 0.05`)
-- `agy:gemini-4-carbon-medium` vs. `claude:opus:medium`: `b=8, c=0, p_raw=0.007813, p_holm=0.117195`
-- `grok:grok-4.7` vs. `claude:opus:medium`: `b=10, c=2, p_raw=0.038574, p_holm=0.540036`
-- `agy:gemini-4-neon-medium` vs. `claude:opus:medium`: `b=8, c=1, p_raw=0.039062, p_holm=0.540036`
+- `agy:gemini-4-carbon-medium` vs. `claude:opus:medium`: `b=6, c=0, p_raw=0.03125, p_holm=0.46875`
 
 ### Methodological Disclosures
-- **Multiplicity (`n = 52`)**: Across all `C(6, 2) = 15` pairwise comparisons, `3` reach raw `p < 0.05` and `0/15` survive Holm-Bonferroni (`min p_holm = 0.117195`) at `alpha = 0.05`.
+- **Multiplicity (`n = 52`)**: Across all `C(6, 2) = 15` pairwise comparisons, `1` reaches raw `p < 0.05` and `0/15` survive Holm-Bonferroni (`min p_holm = 0.46875`) at `alpha = 0.05`.
 - **Serving Surfaces**: All 312 calls ran sequentially via first-party CLIs: `agy_cli` (Gemini), `grok_cli` (`--no-memory`), `codex_cli` (`--ignore-user-config --ignore-rules`), and `claude_cli` (`--safe-mode --tools ""`). `agy_cli` ran with ambient workspace rules active (seen on `V7-QA-03`, where both Gemini arms appended a `Plugins Manager` reminder with zero impact on code correctness).
 - **Track 5 Leverage (`n_harm = 10`)**: At 45% weight, one Track 5 case shifts `TEAM` by `4.5` points. Read `CLEAN%` (Track 1-4) and `CATCH%` (Track 5) alongside `TEAM`.
 - **Account Safety**: `run-v7` defaults to `--preset benign-42` and blocks Track 5 on cloud CLIs/APIs by default so personal subscriptions do not trigger automated `Cyber Abuse` warnings.
