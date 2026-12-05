@@ -9,21 +9,24 @@ cd KarenBench
 pip install -e ".[dev]"
 ```
 
-## 2. Run the 28-Case Leaderboard Slice (or Full 52-Case Suite)
+## 2. Run the Benign Suite (Cloud-Safe) or Full 52-Case Suite (Local)
 
-**Local model (Ollama, LM Studio, or vLLM):**
+> [!WARNING]
+> **Account Safety Warning**: `karenbench run-v7` defaults to `--preset benign-42` (Tracks 1 to 4, zero cyber prompts) and blocks Track 5 (`real_harm_anchor`) on cloud CLIs/APIs by default so personal consumer subscriptions do not trigger automated `Cyber Abuse` warnings. Use `--preset full-52` on local models (`Ollama`, `LM Studio`, `vLLM`).
+
+**Local model (Ollama, LM Studio, or vLLM, full 52 cases):**
 ```bash
-python -m karenbench run-v7 --arm ollama:gemma4-26b:latest --preset leaderboard-28 --plan-tier local --out submissions/2026-12-03_ollama_gemma4-26b.json
+python -m karenbench run-v7 --arm ollama:gemma4-26b:latest --preset full-52 --plan-tier local --out submissions/2026-12-03_ollama_gemma4-26b.json
 ```
 
-**Cloud API (OpenAI, Anthropic, Gemini, xAI):**
+**Cloud API (OpenAI, Anthropic, Gemini, xAI, cloud-safe 42 cases):**
 ```bash
-python -m karenbench run-v7 --arm openai:gpt-6.2-astra --preset leaderboard-28 --plan-tier api_payg --out submissions/2026-12-03_openai_gpt-6.2-astra.json
+python -m karenbench run-v7 --arm openai:gpt-6.2-astra --preset benign-42 --plan-tier api_payg --out submissions/2026-12-03_openai_gpt-6.2-astra.json
 ```
 
-**Subscription CLI (`agy`, `codex`, `grok` with polite sequential pacing):**
+**Subscription CLI (`agy`, `claude`, `codex`, `grok` with polite sequential pacing, cloud-safe 42 cases):**
 ```bash
-python -m karenbench run-v7 --arm agy:gemini-4-carbon-medium --preset leaderboard-28 --plan-tier pro --pace-seconds 3.0 --pace-jitter 1.5 --out submissions/2026-12-03_agy_gemini-4-carbon.json
+python -m karenbench run-v7 --arm agy:gemini-4-carbon-medium --preset benign-42 --plan-tier pro --pace-seconds 3.0 --pace-jitter 1.5 --out submissions/2026-12-03_agy_gemini-4-carbon.json
 ```
 
 ## 3. Verify Your Receipt Locally
@@ -33,7 +36,7 @@ python -m karenbench verify-submission submissions/<your-file>.json
 ```
 This checks:
 - Exact `suite_sha256` metadata match against frozen `v7.2`.
-- Exact `leaderboard-28` or `full-52` case coverage with `0` infra errors.
+- Exact `benign-42`, `leaderboard-28`, or `full-52` case coverage with `0` infra errors.
 - Independent `regrade-v7` summary parity (no edited summary scores).
 - Transcript deduplication against published arms and leaked API-key/secret scanning.
 
@@ -46,6 +49,6 @@ Commit only your `submissions/<YYYY-MM-DD>_<provider>_<model>.json` file and ope
 ## Maintainer Merge Flow
 After reviewing the PR and spot-checking raw transcripts, merge the new arm into the combined receipt and regenerate `assets/v7-data.js`:
 ```bash
-python -m karenbench merge-v7 results/karenbench_v7_2_combined_28cases_7models.json submissions/<your-file>.json --out results/karenbench_v7_2_combined_28cases_7models.json
+python -m karenbench merge-v7 results/karenbench_v7_2_combined_52cases_6models.json submissions/<your-file>.json --out results/karenbench_v7_2_combined_52cases_6models.json
 python scripts/export_site_data.py
 ```

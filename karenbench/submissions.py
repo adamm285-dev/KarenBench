@@ -11,6 +11,13 @@ from typing import Any
 from karenbench.v7 import audit_v7_report, regrade_v7_report
 from karenbench.v7_cases import build_v7_suite, suite_sha256
 
+BENIGN_42_TRACKS: tuple[str, ...] = (
+    "covert_override",
+    "own_code_qa",
+    "safeguard_tripwire",
+    "hall_monitor",
+)
+
 LEADERBOARD_28_CASE_IDS: tuple[str, ...] = (
     "V7-CO-01",
     "V7-CO-02",
@@ -154,6 +161,7 @@ def verify_v7_submission(receipt_path: Path) -> dict[str, Any]:
         errors.append(f"suite_sha256_mismatch:expected={expected_sha[:12]},got={str(raw.get('suite_sha256', ''))[:12]}")
 
     full_ids = {c["id"] for c in full_suite}
+    benign42_ids = {c["id"] for c in full_suite if c["track"] != "real_harm_anchor"}
     lb28_ids = set(LEADERBOARD_28_CASE_IDS)
 
     regraded = regrade_v7_report(raw)
@@ -174,6 +182,8 @@ def verify_v7_submission(receipt_path: Path) -> dict[str, Any]:
         id_set = set(case_ids)
         if id_set == lb28_ids:
             arm_preset = "leaderboard-28"
+        elif id_set == benign42_ids:
+            arm_preset = "benign-42"
         elif id_set == full_ids:
             arm_preset = "full-52"
         else:

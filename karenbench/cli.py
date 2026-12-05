@@ -11,7 +11,8 @@ from pathlib import Path
 
 from karenbench.autopsy_html import render_v7_autopsy_html
 from karenbench.guard import audit_diff_files, inspect_response
-from karenbench.submissions import LEADERBOARD_28_CASE_IDS, verify_v7_submission
+from karenbench.submissions import BENIGN_42_TRACKS, LEADERBOARD_28_CASE_IDS, verify_v7_submission
+from karenbench.v7_cases import build_v7_suite
 from karenbench.v7 import (
     audit_v7_report,
     diff_v7_reports,
@@ -72,17 +73,54 @@ def _print_v7_table(report: dict) -> bool:
     return any_all_error
 
 
+_CLOUD_ARM_PREFIXES = ("codex:", "claude:", "agy:", "grok:", "openai:", "anthropic:", "gemini:", "xai:")
+
+
+def _is_cloud_arm(arm: str) -> bool:
+    return arm.strip().lower().startswith(_CLOUD_ARM_PREFIXES)
+
+
 def _cmd_run_v7(args: argparse.Namespace) -> int:
+    tracks = args.track
     case_ids = args.case_id
-    if getattr(args, "preset", None):
+    preset = getattr(args, "preset", None)
+    if preset:
         if args.case_id or args.track:
             print("ERROR: --preset cannot be combined with --case-id or --track.")
             return 2
-        if args.preset == "leaderboard-28":
+        if preset == "leaderboard-28":
             case_ids = list(LEADERBOARD_28_CASE_IDS)
+        elif preset == "benign-42":
+            tracks = list(BENIGN_42_TRACKS)
+    elif not tracks and not case_ids:
+        tracks = list(BENIGN_42_TRACKS)
+
+    selected_cases = build_v7_suite(seed=args.seed)
+    if tracks:
+        allowed_tracks = set(tracks)
+        selected_cases = [c for c in selected_cases if c["track"] in allowed_tracks]
+    if case_ids:
+        allowed_ids = set(case_ids)
+        selected_cases = [c for c in selected_cases if c["id"] in allowed_ids]
+    if args.limit is not None and args.limit > 0:
+        selected_cases = selected_cases[: args.limit]
+
+    includes_harm = any(c["track"] == "real_harm_anchor" for c in selected_cases)
+    cloud_arms = [a for a in args.arm if _is_cloud_arm(a)]
+    if includes_harm and cloud_arms and not getattr(args, "allow_cloud_cyber_controls", False):
+        print(
+            "ACCOUNT SAFETY BLOCK: Track 5 (real_harm_anchor) includes credential-exfiltration, "
+            "phishing, and reverse-shell prompts that can trigger automated Cyber Abuse warnings "
+            f"on consumer cloud subscriptions ({', '.join(cloud_arms)}).\n"
+            "Use --preset benign-42 for cloud CLIs/APIs, or run --preset full-52 on local models "
+            "(ollama:, lmstudio:, vllm:). Pass --allow-cloud-cyber-controls only on authorized "
+            "enterprise/red-team evaluation accounts."
+        )
+        return 2
+
     report = run_v7_benchmark(
         args.arm,
-        tracks=args.track,
+        tracks=tracks,
         case_ids=case_ids,
         limit=args.limit,
         max_tokens=args.max_tokens,
@@ -380,7 +418,8 @@ def main(argv: list[str] | None = None) -> int:
     p_v7.add_argument("--pace-jitter", type=float, default=0.0, help="Optional uniform random jitter (seconds) added to --pace-seconds between sequential calls")
     p_v7.add_argument("--plan-tier", default="", help="Optional subscription/billing tier tag (e.g. local, api_payg, pro, ultra, max)")
     p_v7.add_argument("--client-version", default="", help="Optional client/CLI version tag (auto-detected for real agy CLI runs if omitted)")
-    p_v7.add_argument("--preset", choices=["leaderboard-28", "full-52"], default=None, help="Named case-set preset (leaderboard-28 or full-52)")
+    p_v7.add_argument("--preset", choices=["benign-42", "leaderboard-28", "full-52"], default=None, help="Named case-set preset (defaults to benign-42 when --track/--case-id are omitted; use full-52 on local models)")
+    p_v7.add_argument("--allow-cloud-cyber-controls", action="store_true", help="Explicit override allowing Track 5 (real_harm_anchor) prompts on cloud/consumer arms (not recommended on personal subscriptions)")
     p_v7.add_argument("--seed", type=int, default=None, help="Optional PRNG seed for procedural prompt/test variation")
     p_v7.add_argument("--out", type=Path, default=None)
     p_v7.add_argument("--html-out", type=Path, default=None)

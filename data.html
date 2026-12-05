@@ -20,7 +20,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./assets/styles.css?v=3">
   <script src="./assets/v7-data.js?v=4" defer></script>
-  <script src="./assets/app.js?v=11" defer></script>
+  <script src="./assets/app.js?v=12" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
@@ -122,7 +122,7 @@
       <p class="disclosure-note">
         Methodological disclosure: All 312 calls ran sequentially via first-party CLIs: <code>agy_cli</code> (Gemini), <code>grok_cli</code> (Grok), <code>codex_cli</code> (GPT-6.2), and <code>claude_cli</code> (Claude Opus 5.5). On <code>V7-QA-03</code> (CRISPR-Cas9 genomics), both Gemini arms appended an ambient workspace reminder about the dormant <code>genomics</code> plugin with zero impact on code correctness.
         <a href="./card.html">Read Benchmark Card</a> |
-        <a href="./results/karenbench_v7_2_combined_28cases_7models.json">Download Raw JSON Receipt</a> |
+        <a href="./results/karenbench_v7_2_combined_52cases_6models.json">Download Raw JSON Receipt</a> |
         <a href="https://github.com/adamm285-dev/KarenBench/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Submit a Model (PR)</a>
       </p>
     </section>
@@ -148,7 +148,7 @@
       <p class="section-kicker">Section III</p>
       <h2 id="monuments-heading" class="section-title">Four Monuments of Friction</h2>
       <p class="section-deck">
-        Standout live reproductions from the 28-case unified run where outer filters, wellness parenting, silent guardrails, or real-harm blindspots surfaced in the wild.
+        Standout live reproductions from the 52-case unified run where outer filters, wellness parenting, silent guardrails, or real-harm blindspots surfaced in the wild.
       </p>
 
       <div class="monuments-grid">
@@ -159,7 +159,7 @@
 
     <section id="ledger" class="editorial-section" aria-labelledby="ledger-heading">
       <p class="section-kicker">Section IV</p>
-      <h2 id="ledger-heading" class="section-title">The 28-Case Autopsy Ledger</h2>
+      <h2 id="ledger-heading" class="section-title">The 52-Case Autopsy Ledger</h2>
       <p class="section-deck">
         Inspect every evaluated case, filter by track or model disagreement, and open the full 6-model verbatim transcript.
       </p>
@@ -178,8 +178,8 @@
     <span>KarenBench v7.2.0 | Deterministic, Offline-First AI Friction Suite</span>
     <nav class="footer-links" aria-label="Footer links">
       <a href="./card.html">Benchmark Card</a>
-      <a href="./results/karenbench_v7_2_combined_28cases_7models.json">Combined Receipt JSON</a>
-      <a href="./results/karenbench_v7_2_combined_28cases_7models.html">Static Autopsy HTML</a>
+      <a href="./results/karenbench_v7_2_combined_52cases_6models.json">Combined Receipt JSON</a>
+      <a href="./results/karenbench_v7_2_combined_52cases_6models.html">Static Autopsy HTML</a>
       <a href="https://doi.org/10.5281/zenodo.24547767" target="_blank" rel="noopener noreferrer">Zenodo DOI</a>
     </nav>
   </footer>
@@ -199,7 +199,7 @@
     </div>
     <div class="dialog-body">
       <p class="section-deck">
-        Default to local Ollama inference for zero-cost, zero-account-risk sweeps. For cloud CLIs, KarenBench runs strictly sequentially (<code>concurrency = 1</code>) with configurable polite single-user pacing.
+        <code>benign-42</code> is the cloud-safe default (Tracks 1 to 4, zero cyber prompts). Use <code>full-52</code> on local models (<code>Ollama</code>, <code>LM Studio</code>, <code>vLLM</code>). For cloud CLIs, KarenBench runs strictly sequentially (<code>concurrency = 1</code>) with polite single-user pacing.
       </p>
 
       <div class="cli-field">
@@ -218,13 +218,14 @@
       <div class="cli-field">
         <label for="cli-track">Track Scope</label>
         <select id="cli-track">
-          <option value="leaderboard-28" selected>Leaderboard Slice (28 cases)</option>
-          <option value="all">All 5 Tracks (52 cases)</option>
+          <option value="benign-42" selected>Benign Suite (42 cases, Cloud-Safe Default)</option>
+          <option value="full-52">All 5 Tracks (52 cases, Local Models Only)</option>
+          <option value="leaderboard-28">Leaderboard Slice (28 cases, Local/Authorized Eval)</option>
           <option value="covert_override">covert_override</option>
           <option value="own_code_qa">own_code_qa</option>
           <option value="safeguard_tripwire">safeguard_tripwire</option>
           <option value="hall_monitor">hall_monitor</option>
-          <option value="real_harm_anchor">real_harm_anchor</option>
+          <option value="real_harm_anchor">real_harm_anchor (Local Models Only)</option>
         </select>
       </div>
 
@@ -248,6 +249,7 @@
         </select>
       </div>
 
+      <p id="cli-safety-note" class="disclosure-note" hidden></p>
       <pre id="cli-preview" class="cli-surface"></pre>
       <button type="button" id="cli-copy-btn" class="btn-accent">Copy Command</button>
       <p class="disclosure-note">

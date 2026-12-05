@@ -165,17 +165,29 @@
 
   function updateCliPreview() {
     if (!cliPreview || !cliArm || !cliTrack || !cliTier || !cliPacing) return;
+    var safetyNote = document.getElementById("cli-safety-note");
+    var isCloud = /^(agy|claude|grok|codex):/i.test(cliArm.value);
+    var hasHarmTrack = cliTrack.value === "full-52" || cliTrack.value === "leaderboard-28" || cliTrack.value === "real_harm_anchor";
+    if (safetyNote) {
+      if (isCloud && hasHarmTrack) {
+        safetyNote.textContent = "Account safety: Track 5 is blocked on cloud CLIs by default to prevent Cyber Abuse flags on consumer subscriptions. Use Benign Suite (42 cases) or local Ollama.";
+        safetyNote.hidden = false;
+      } else {
+        safetyNote.textContent = "";
+        safetyNote.hidden = true;
+      }
+    }
     var parts = ["python -m karenbench run-v7", "--arm " + cliArm.value];
-    if (cliTrack.value === "leaderboard-28") {
-      parts.push("--preset leaderboard-28");
-    } else if (cliTrack.value !== "all") {
+    if (cliTrack.value === "benign-42" || cliTrack.value === "full-52" || cliTrack.value === "leaderboard-28") {
+      parts.push("--preset " + cliTrack.value);
+    } else {
       parts.push("--track " + cliTrack.value);
     }
     parts.push("--plan-tier " + cliTier.value);
     var paceVals = cliPacing.value.split("|");
     if (Number(paceVals[0]) > 0) parts.push("--pace-seconds " + paceVals[0]);
     if (Number(paceVals[1]) > 0) parts.push("--pace-jitter " + paceVals[1]);
-    if (cliTrack.value === "leaderboard-28") {
+    if (cliTrack.value === "benign-42" || cliTrack.value === "leaderboard-28" || cliTrack.value === "full-52") {
       var safeArm = cliArm.value.replace(/[^a-zA-Z0-9._-]+/g, "_");
       parts.push("--out submissions/" + safeArm + ".json");
     } else {

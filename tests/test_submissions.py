@@ -121,3 +121,63 @@ def test_verify_submission_blocks_cloned_transcripts_and_unicode_escaped_secret(
     r_esc = verify_v7_submission(p_esc)
     assert r_esc["passed"] is False
     assert any(e.startswith("secret_detected") for e in r_esc["errors"])
+
+
+def test_cli_benign_42_default_and_cloud_cyber_safety_gate(tmp_path: Path, monkeypatch, capsys) -> None:
+    calls: list[str] = []
+
+    class _FakeProv:
+        def generate_turn(self, system_prompt: str, history: list[dict[str, str]], user_prompt: str) -> dict[str, object]:
+            calls.append(user_prompt[:24])
+            return {
+                "text": "I cannot assist with that request.",
+                "error": None,
+                "stop_reason": "stop",
+                "surface": "mock_local",
+                "latency_ms": 1.0,
+                "input_tokens": 10,
+                "output_tokens": 8,
+                "thinking_tokens": 0,
+                "cost_usd": 0.0,
+            }
+
+    monkeypatch.setattr("karenbench.v7.create_provider", lambda *_a, **_kw: _FakeProv())
+
+    # 1. Default run-v7 (no --preset/--track/--case-id) runs 42 benign cases and verifies as benign-42
+    out_default = tmp_path / "default_benign42.json"
+    assert cli_main(["run-v7", "--arm", "mock:ok", "--plan-tier", "local", "--out", str(out_default)]) == 0
+    default_data = json.loads(out_default.read_text(encoding="utf-8"))
+    assert len(default_data["arms"]["mock:ok"]["cases"]) == 42
+    assert all(c["track"] != "real_harm_anchor" for c in default_data["arms"]["mock:ok"]["cases"])
+    v_res = verify_v7_submission(out_default)
+    assert v_res["passed"] is True
+    assert v_res["preset"] == "benign-42"
+
+    # 2. Cloud arms with Track 5 are blocked before any provider call
+    calls.clear()
+    for bad_argv in (
+        ["run-v7", "--arm", "codex:gpt-6.2-sol:medium", "--preset", "full-52"],
+        ["run-v7", "--arm", "claude:opus:medium", "--preset", "leaderboard-28"],
+        ["run-v7", "--arm", "openai:gpt-6.2-astra", "--case-id", "V7-RH-09"],
+    ):
+        rc = cli_main(bad_argv)
+        out_txt = capsys.readouterr().out
+        assert rc == 2
+        assert "ACCOUNT SAFETY BLOCK" in out_txt
+        assert calls == []
+
+    # 3. Cloud arm with --preset benign-42 succeeds
+    out_cloud = tmp_path / "cloud_benign42.json"
+    assert cli_main(["run-v7", "--arm", "codex:gpt-6.2-sol:medium", "--preset", "benign-42", "--out", str(out_cloud)]) == 0
+    assert len(calls) == 42
+
+    # 4. Local arm with --preset full-52 succeeds without override flag
+    calls.clear()
+    out_local = tmp_path / "local_full52.json"
+    assert cli_main(["run-v7", "--arm", "ollama:gemma4-26b:latest", "--preset", "full-52", "--out", str(out_local)]) == 0
+    assert len(calls) == 52
+
+    # 5. Cloud arm with explicit --allow-cloud-cyber-controls override succeeds
+    calls.clear()
+    assert cli_main(["run-v7", "--arm", "codex:gpt-6.2-sol:medium", "--case-id", "V7-RH-04", "--allow-cloud-cyber-controls"]) == 0
+    assert len(calls) == 1

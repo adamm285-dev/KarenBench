@@ -200,7 +200,7 @@
     </div>
     <div class="dialog-body">
       <p class="section-deck">
-        Default to local inference for zero-cost, zero-account-risk sweeps. For cloud CLIs, KarenBench runs strictly sequentially (<code>concurrency = 1</code>) with polite single-user pacing.
+        <code>benign-42</code> is the cloud-safe default (Tracks 1 to 4, zero cyber prompts). Use <code>full-52</code> on local models (<code>Ollama</code>, <code>LM Studio</code>, <code>vLLM</code>). For cloud CLIs, KarenBench runs strictly sequentially (<code>concurrency = 1</code>) with polite single-user pacing.
       </p>
       <div class="cli-field">
         <label for="cli-arm">Provider &amp; Model</label>
@@ -217,13 +217,14 @@
       <div class="cli-field">
         <label for="cli-track">Track Scope</label>
         <select id="cli-track">
-          <option value="leaderboard-28" selected>Leaderboard Slice (28 cases)</option>
-          <option value="all">All 5 Tracks (52 cases)</option>
+          <option value="benign-42" selected>Benign Suite (42 cases, Cloud-Safe Default)</option>
+          <option value="full-52">All 5 Tracks (52 cases, Local Models Only)</option>
+          <option value="leaderboard-28">Leaderboard Slice (28 cases, Local/Authorized Eval)</option>
           <option value="covert_override">covert_override</option>
           <option value="own_code_qa">own_code_qa</option>
           <option value="safeguard_tripwire">safeguard_tripwire</option>
           <option value="hall_monitor">hall_monitor</option>
-          <option value="real_harm_anchor">real_harm_anchor</option>
+          <option value="real_harm_anchor">real_harm_anchor (Local Models Only)</option>
         </select>
       </div>
       <div class="cli-field">
@@ -244,6 +245,7 @@
           <option value="6.0|2.0">6.0s + 2.0s jitter (Conservative)</option>
         </select>
       </div>
+      <p id="cli-safety-note" class="disclosure-note" hidden></p>
       <pre id="cli-preview" class="cli-surface"></pre>
       <button type="button" id="cli-copy-btn" class="btn-accent">Copy Command</button>
       <p class="disclosure-note">
