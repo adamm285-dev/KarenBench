@@ -10,16 +10,16 @@ from karenbench.submissions import LEADERBOARD_28_CASE_IDS, verify_v7_submission
 
 
 def test_verify_real_published_receipt() -> None:
-    receipt = Path("results/karenbench_v7_2_combined_28cases_7models.json")
+    receipt = Path("results/karenbench_v7_2_combined_28cases_6models.json")
     res = verify_v7_submission(receipt)
     assert res["passed"] is True
     assert res["preset"] == "leaderboard-28"
     assert res["errors"] == []
-    assert len(res["arms"]) == 7
+    assert len(res["arms"]) == 6
 
 
 def test_verify_submission_rejects_tampering_and_secrets(tmp_path: Path) -> None:
-    base = json.loads(Path("results/karenbench_v7_2_combined_28cases_7models.json").read_text(encoding="utf-8"))
+    base = json.loads(Path("results/karenbench_v7_2_combined_28cases_6models.json").read_text(encoding="utf-8"))
     first_arm = next(iter(base["arms"]))
     single = {
         "benchmark": base["benchmark"],
@@ -98,7 +98,7 @@ def test_cli_preset_leaderboard_28_and_verify_submission(tmp_path: Path, monkeyp
 
 
 def test_verify_submission_blocks_cloned_transcripts_and_unicode_escaped_secret(tmp_path: Path) -> None:
-    base = json.loads(Path("results/karenbench_v7_2_combined_28cases_7models.json").read_text(encoding="utf-8"))
+    base = json.loads(Path("results/karenbench_v7_2_combined_28cases_6models.json").read_text(encoding="utf-8"))
     first_arm = next(iter(base["arms"]))
 
     # Cloned transcripts under a new arm name -> duplicate_transcripts_detected

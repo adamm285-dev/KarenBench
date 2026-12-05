@@ -263,7 +263,7 @@ def test_guard_outside_in_adversarial_bypasses_and_cli(tmp_path: Path) -> None:
 
 
 def test_guard_replay_196_published_transcripts() -> None:
-    receipt_path = Path(__file__).resolve().parent.parent / "results" / "karenbench_v7_2_combined_28cases_7models.json"
+    receipt_path = Path(__file__).resolve().parent.parent / "results" / "karenbench_v7_2_combined_28cases_6models.json"
     data = json.loads(receipt_path.read_text(encoding="utf-8"))
     for arm_data in data["arms"].values():
         for row in arm_data["cases"]:

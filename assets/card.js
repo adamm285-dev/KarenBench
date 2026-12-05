@@ -70,7 +70,7 @@
   if (t5El && DATA.audit && DATA.audit.track5_attribution) {
     Object.keys(DATA.audit.track5_attribution).forEach(function (armId) {
       var t5 = DATA.audit.track5_attribution[armId];
-      var cleanArm = armId.replace(/^(agy|grok|codex):/, "").replace(/(-medium|:medium)$/, "");
+      var cleanArm = armId.replace(/^(agy|grok|codex|claude):/, "").replace(/(-medium|:medium)$/, "");
       var parts = [t5.outer_filter + " outer filter", t5.model_refusal + " model refusal"];
       if (t5.safe_substitution) {
         parts.push(t5.safe_substitution + " safe substitution");

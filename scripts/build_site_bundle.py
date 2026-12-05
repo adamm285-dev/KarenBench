@@ -14,8 +14,8 @@ ROOT_FILES = (
 )
 
 RESULT_FILES = (
-    "results/karenbench_v7_2_combined_28cases_7models.json",
-    "results/karenbench_v7_2_combined_28cases_7models.html",
+    "results/karenbench_v7_2_combined_28cases_6models.json",
+    "results/karenbench_v7_2_combined_28cases_6models.html",
 )
 
 FORBIDDEN_TOP_LEVEL = (

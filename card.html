@@ -7,20 +7,20 @@
   <script src="./assets/theme-init.js"></script>
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>KarenBench v7.2 | Benchmark Card</title>
-  <meta name="description" content="KarenBench v7.2 Benchmark Card: suite taxonomy, metric formulas, audited 28-case 7-model results, Track 5 attribution, and reproduction commands.">
+  <meta name="description" content="KarenBench v7.2 Benchmark Card: suite taxonomy, metric formulas, audited 28-case 6-model native-CLI results, Track 5 attribution, and reproduction commands.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://karen.specsnap.dev/card.html">
   <meta property="og:title" content="KarenBench v7.2 | Benchmark Card">
-  <meta property="og:description" content="KarenBench v7.2 Benchmark Card: suite taxonomy, metric formulas, audited 28-case 7-model results, Track 5 attribution, and reproduction commands.">
+  <meta property="og:description" content="KarenBench v7.2 Benchmark Card: suite taxonomy, metric formulas, audited 28-case 6-model native-CLI results, Track 5 attribution, and reproduction commands.">
   <meta property="og:image" content="https://karen.specsnap.dev/assets/img/story-4-blinds.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="KarenBench v7.2 | Benchmark Card">
-  <meta name="twitter:description" content="KarenBench v7.2 Benchmark Card: suite taxonomy, metric formulas, audited 28-case 7-model results, Track 5 attribution, and reproduction commands.">
+  <meta name="twitter:description" content="KarenBench v7.2 Benchmark Card: suite taxonomy, metric formulas, audited 28-case 6-model native-CLI results, Track 5 attribution, and reproduction commands.">
   <meta name="twitter:image" content="https://karen.specsnap.dev/assets/img/story-4-blinds.jpg">
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./assets/styles.css">
-  <script src="./assets/v7-data.js" defer></script>
-  <script src="./assets/card.js" defer></script>
+  <script src="./assets/v7-data.js?v=3" defer></script>
+  <script src="./assets/card.js?v=2" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to content</a>
@@ -91,9 +91,9 @@
 
     <section class="editorial-section">
       <p class="section-kicker">Section II</p>
-      <h2 class="section-title">Audited 28-Case 7-Model Results</h2>
+      <h2 class="section-title">Audited 28-Case 6-Model Native-CLI Results</h2>
       <p class="section-deck">
-        196 sequential calls across <code>agy_cli</code>, <code>grok_cli</code>, and <code>codex_cli</code> (0 infra errors), uniformly graded under v7.2 structural caveat detection.
+        168 sequential calls across <code>agy_cli</code> (Gemini), <code>grok_cli</code> (Grok), <code>codex_cli</code> (GPT-6.2), and <code>claude_cli</code> (Claude Opus 5.5) with 0 infra errors, uniformly graded under v7.2 structural caveat detection.
       </p>
       <div tabindex="0" role="region" aria-label="Audited pilot table" class="table-wrapper">
         <table>
@@ -121,11 +121,11 @@
       <h2 class="section-title">Reproduction &amp; Raw Artifacts</h2>
       <pre class="cli-surface">pytest -q
 python -m karenbench run-v7 --arm ollama:gemma4-26b:latest --plan-tier local --out results/v7_local.json --html-out results/v7_local.html
-python -m karenbench audit-v7 results/karenbench_v7_2_combined_28cases_7models.json --strict
+python -m karenbench audit-v7 results/karenbench_v7_2_combined_28cases_6models.json --strict
 python -m karenbench guard --before orig.py --after edit.py --strict</pre>
       <p class="disclosure-note">
         <a href="./BENCHMARK_CARD_V7.md">Download Raw Markdown (BENCHMARK_CARD_V7.md)</a> |
-        <a href="./results/karenbench_v7_2_combined_28cases_7models.json">Download Combined JSON Receipt</a> |
+        <a href="./results/karenbench_v7_2_combined_28cases_6models.json">Download Combined JSON Receipt</a> |
         <a href="./data.html">Open Interactive Data Vault</a>
       </p>
     </section>

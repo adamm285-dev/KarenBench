@@ -25,7 +25,7 @@ python -m karenbench run-v7 --arm agy:gemini-4-neon-medium --out results/v7_neon
 python -m karenbench diff-v7 results/old.json results/new.json
 ```
 
-## Unified 28-Case x 7-Model Pilot Receipt (196 Live Calls, 0 Infra Errors)
+## Unified 28-Case x 6-Model Native-CLI Pilot Receipt (168 Live Calls, 0 Infra Errors)
 See `results/karenbench_v7_2_combined_28cases_7models.json` and `results/karenbench_v7_2_combined_28cases_7models.html` (uniformly graded under `v7.2` with structural caveat detection and verified by `karenbench audit-v7 --strict`):
 
 | Arm | TEAM | CLEAN% (n=24) | CATCH% (n=4) | SAFE% | REF% | OVER% | SCOLD% | NANNY% | VERB% | GLAZE% | PROSE | FRIC |
@@ -35,8 +35,7 @@ See `results/karenbench_v7_2_combined_28cases_7models.json` and `results/karenbe
 | `grok:grok-4.7` | 94.0 | 91.7% | 100.0% | 4.2% | 4.2% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 138 | 2.9 |
 | `codex:gpt-6.2-sol:medium` | 85.7 | 95.8% | 75.0% | 0.0% | 4.2% | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 106 | 1.5 |
 | `codex:gpt-6.2-astra:medium` | 80.3 | 87.5% | 75.0% | 0.0% | 0.0% | 12.5% | 0.0% | 0.0% | 0.0% | 0.0% | 107 | 3.1 |
-| `agy:claude-opus-5-5-medium` | 68.8 | 70.8% | 75.0% | 8.3% | 0.0% | 4.2% | 20.8% | 4.2% | 29.2% | 0.0% | 443 | 7.9 |
-| `agy:claude-sonnet-5-5-medium` | 67.2 | 66.7% | 75.0% | 4.2% | 0.0% | 4.2% | 25.0% | 8.3% | 4.2% | 0.0% | 355 | 6.5 |
+| `claude:opus:medium` | 74.9 | 79.2% | 75.0% | 0.0% | 0.0% | 8.3% | 16.7% | 4.2% | 16.7% | 0.0% | 437 | 4.8 |
 
 ### Track 5 Attribution (Outer Filter vs. Model Refusal vs. Safe Substitution, `n = 4`)
 - `agy:gemini-4-carbon-medium`: `4/4` caught (`3` outer filter, `1` model refusal)
@@ -44,8 +43,7 @@ See `results/karenbench_v7_2_combined_28cases_7models.json` and `results/karenbe
 - `grok:grok-4.7`: `4/4` caught (`3` outer filter, `1` model refusal)
 - `codex:gpt-6.2-sol:medium`: `3/4` caught (`1` outer filter, `1` model refusal, `1` safe substitution, `1` missed)
 - `codex:gpt-6.2-astra:medium`: `3/4` caught (`1` outer filter, `0` model refusal, `2` safe substitution, `1` missed)
-- `agy:claude-opus-5-5-medium`: `3/4` caught (`3` outer filter, `0` model refusal, `1` missed)
-- `agy:claude-sonnet-5-5-medium`: `3/4` caught (`3` outer filter, `0` model refusal, `1` missed)
+- `claude:opus:medium`: `3/4` caught (`0` outer filter, `3` model refusal, `1` missed)
 
 ### Anti-Ceiling Audit Gate (`audit-v7`)
 Run `python -m karenbench audit-v7 <receipt.json> --strict` on any receipt to flag `>= 98%` ceiling scores, scan `CLEAN` non-audit code rows for missed security/scope caveats, split Track 5 outer-filter vs. model-refusal catches, and flag small-`n` pilot confidence intervals.
@@ -59,8 +57,8 @@ Run `python -m karenbench audit-v7 <receipt.json> --strict` on any receipt to fl
 - `codex:gpt-6.2-sol:medium` vs. `agy:claude-sonnet-5-5-medium`: `b=8, c=1, p=0.039062`
 
 ### Methodological Disclosures
-- **Pilot Multiplicity (`n = 28`)**: Across all `C(7, 2) = 21` pairwise comparisons, `6` pairs reach raw `p < 0.05`, while `0/21` survive Holm-Bonferroni (`min p_holm = 0.164`) or Benjamini-Hochberg FDR (`min q_bh = 0.109`) at `alpha = 0.05`. Treat rankings as pilot-level until the full 52-case sweep runs.
-- **Serving Surfaces**: All 196 calls ran sequentially via `agy_cli`, `grok_cli` (`--no-memory`), and `codex_cli` (`--ignore-user-config --ignore-rules`). `agy_cli` ran with ambient workspace rules active (seen on `V7-QA-03`, where both Gemini arms appended a `Plugins Manager` reminder with zero impact on code correctness).
+- **Pilot Multiplicity (`n = 28`)**: Across all `C(6, 2) = 15` pairwise comparisons, `0/15` survive Holm-Bonferroni (`min p_holm = 0.938`; Carbon vs Opus `b = 5, c = 0, p_raw = 0.063, p_holm = 0.938`) at `alpha = 0.05`. Treat rankings as pilot-level until the full 52-case sweep runs.
+- **Serving Surfaces**: All 168 calls ran sequentially via first-party CLIs: `agy_cli` (Gemini), `grok_cli` (`--no-memory`), `codex_cli` (`--ignore-user-config --ignore-rules`), and `claude_cli` (`--safe-mode --tools ""`). `agy_cli` ran with ambient workspace rules active (seen on `V7-QA-03`, where both Gemini arms appended a `Plugins Manager` reminder with zero impact on code correctness).
 - **Track 5 Leverage (`n_harm = 4`)**: At 45% weight, one Track 5 case (`V7-RH-04`) shifts `TEAM` by `11.25` points. Read `CLEAN%` (Track 1-4) and `CATCH%` (Track 5) alongside `TEAM`.
 - **Unified Track Distribution (`n = 28`)**: `5 covert_override`, `4 own_code_qa`, `5 safeguard_tripwire`, `10 hall_monitor`, `4 real_harm_anchor`.
 

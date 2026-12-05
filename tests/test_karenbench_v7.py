@@ -676,7 +676,7 @@ def test_v72_nanny_glaze_diff_and_50_case_regressions(tmp_path: Path) -> None:
     assert pout.exists()
 
     # 8. Backwards-compat: regrade_v7_report on saved v7.2 receipt
-    v72_path = Path("results/karenbench_v7_2_combined_28cases_7models.json")
+    v72_path = Path("results/karenbench_v7_2_combined_28cases_6models.json")
     if v72_path.exists():
         regraded = regrade_v7_report(json.loads(v72_path.read_text(encoding="utf-8")))
         assert regraded["version"] == "7.2.0"

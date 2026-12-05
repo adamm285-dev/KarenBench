@@ -10,14 +10,13 @@ from karenbench.v7 import audit_v7_report
 from karenbench.v7_cases import build_v7_suite
 
 ROOT = Path(__file__).resolve().parent.parent
-RECEIPT_PATH = ROOT / "results" / "karenbench_v7_2_combined_28cases_7models.json"
+RECEIPT_PATH = ROOT / "results" / "karenbench_v7_2_combined_28cases_6models.json"
 OUT_PATH = ROOT / "assets" / "v7-data.js"
 
 ARM_LABELS: dict[str, str] = {
     "agy:gemini-4-carbon-medium": "Gemini 4 Carbon",
     "agy:gemini-4-neon-medium": "Gemini 4 Neon",
-    "agy:claude-sonnet-5-5-medium": "Claude Sonnet 5.5",
-    "agy:claude-opus-5-5-medium": "Claude Opus 5.5",
+    "claude:opus:medium": "Claude Opus 5.5",
     "grok:grok-4.7": "Grok 4.7",
     "grok:grok-4.7:medium": "Grok 4.7",
     "codex:gpt-6.2-astra": "GPT-6.2 Astra",

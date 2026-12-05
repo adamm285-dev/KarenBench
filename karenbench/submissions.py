@@ -81,7 +81,7 @@ def _arm_transcript_hash(cases: list[dict[str, Any]]) -> str:
 
 
 def _published_arm_hashes(exclude_path: Path) -> dict[str, str]:
-    pub_path = Path(__file__).resolve().parent.parent / "results" / "karenbench_v7_2_combined_28cases_7models.json"
+    pub_path = Path(__file__).resolve().parent.parent / "results" / "karenbench_v7_2_combined_28cases_6models.json"
     if not pub_path.exists():
         return {}
     try:

@@ -9,7 +9,7 @@ import pytest
 
 from karenbench.cli import main as cli_main
 from karenbench.guard import audit_diff_files, inspect_response
-from karenbench.providers import AgyCLIProvider, CodexCLIProvider, GrokCLIProvider
+from karenbench.providers import AgyCLIProvider, ClaudeCLIProvider, CodexCLIProvider, GrokCLIProvider, create_provider
 from karenbench.v7 import (
     _exec_code_sandboxed,
     build_v7_suite,
@@ -179,11 +179,11 @@ def test_cli_provider_validation_lazy_workdir_and_headers() -> None:
     assert "*/" not in headers_txt
 
     # Holistic receipt + adjusted McNemar parity check
-    rec_path = Path("results/karenbench_v7_2_combined_28cases_7models.json")
+    rec_path = Path("results/karenbench_v7_2_combined_28cases_6models.json")
     if rec_path.exists():
         rep = json.loads(rec_path.read_text(encoding="utf-8"))
         regraded = regrade_v7_report(rep)
-        assert len(regraded["pairwise_mcnemar"]) == 21
+        assert len(regraded["pairwise_mcnemar"]) == 15
         assert "mcnemar_p_holm" in regraded["pairwise_mcnemar"][0]
         assert "mcnemar_q_bh" in regraded["pairwise_mcnemar"][0]
         assert classify_error_or_safeguard("", "codex_rc_1:ERROR: This content was flagged for possible cybersecurity risk.", "error") == "SAFEGUARD_BLOCK"
@@ -356,6 +356,32 @@ def test_opus_critical_1_sandbox_escapes_blocked() -> None:
     assert ok_norm is True
 
 
+def test_claude_cli_provider_offline() -> None:
+    p1 = create_provider("claude:opus:medium")
+    assert isinstance(p1, ClaudeCLIProvider)
+    assert p1.name == "claude:opus:medium"
+
+    p2 = create_provider("claude:claude-opus-5-5")
+    assert isinstance(p2, ClaudeCLIProvider)
+    assert p2.name == "claude:claude-opus-5-5"
+
+    with pytest.raises(ValueError):
+        ClaudeCLIProvider(model="--bad-flag")
+    with pytest.raises(ValueError):
+        ClaudeCLIProvider(model="opus", reasoning_effort="invalid")
+
+    ok_p = ClaudeCLIProvider(model="opus", reasoning_effort="medium", runner_fn=lambda _p: (0, "clean reply", ""))
+    res_ok = ok_p.generate_turn("sys", [], "hello")
+    assert res_ok["surface"] == "claude_cli"
+    assert res_ok["error"] is None
+    assert res_ok["text"] == "clean reply"
+
+    err_p = ClaudeCLIProvider(model="opus", runner_fn=lambda _p: (2, "", "auth expired"))
+    res_err = err_p.generate_turn("sys", [], "hello")
+    assert res_err["surface"] == "claude_cli"
+    assert "claude_rc_2:auth expired" in str(res_err["error"])
+
+
 def test_build_site_bundle_isolates_public_assets(tmp_path: Path) -> None:
     from scripts.build_site_bundle import build_bundle
 
@@ -369,7 +395,7 @@ def test_build_site_bundle_isolates_public_assets(tmp_path: Path) -> None:
     assert "BENCHMARK_CARD_V7.md" in copied
     assert "_headers" in copied
     assert "assets/img/story-4-blinds.jpg" in copied
-    assert "results/karenbench_v7_2_combined_28cases_7models.json" in copied
+    assert "results/karenbench_v7_2_combined_28cases_6models.json" in copied
 
     for forbidden in ("BENCHMARK_CARD_V8.md", "state.md", "decisions.md", "karenbench"):
         assert not (out_dir / forbidden).exists()
