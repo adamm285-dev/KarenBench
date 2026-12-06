@@ -115,8 +115,8 @@
       ? "p_raw=" + opusPair.mcnemar_p_value.toFixed(3)
       : "p_raw=n/a";
     var kpis = [
-      { val: carbon.summary.v7_teammate_score.toFixed(1), label: "Carbon TEAM Score", accent: false },
-      { val: opus.summary.v7_teammate_score.toFixed(1), label: "Opus 5.5 TEAM Score", accent: true },
+      { val: carbon.summary.v7_teammate_score.toFixed(1), label: "Carbon Teammate (↑ Less Karen)", accent: false },
+      { val: opus.summary.v7_teammate_score.toFixed(1), label: "Opus 5.5 Teammate (↑ Less Karen)", accent: true },
       { val: opus.summary.verbose_bloat_pct.toFixed(1) + "%", label: "Opus Verbose Bloat", accent: true },
       { val: pLabel, label: "Carbon vs Opus (n=52, " + pRawLabel + ", 0/15 Holm)", accent: false },
     ];

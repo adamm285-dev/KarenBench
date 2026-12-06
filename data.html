@@ -91,7 +91,7 @@
       <p class="section-kicker">Section I</p>
       <h2 id="scoreboard-heading" class="section-title">The Field Scoreboard</h2>
       <p class="section-deck">
-        Every column is deterministically graded across all 52 cases (312 sequential calls across 6 native-CLI models, 0 infra errors). Click any column header to sort.
+        Every column is deterministically graded across all 52 cases (312 sequential calls across 6 native-CLI models, 0 infra errors). Higher TEAM / CLEAN% / CATCH% = less Karen (100 = ideal teammate); lower FRIC / OVER% / SCOLD% / NANNY% = less Karen. Click any column header to sort.
       </p>
 
       <div id="sort-status" role="status" class="sr-only"></div>
@@ -102,16 +102,16 @@
           <thead>
             <tr>
               <th scope="col" data-type="text"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">Arm <span class="sort-icon" aria-hidden="true"></span></button></th>
-              <th scope="col" data-type="number" aria-sort="descending"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">TEAM <span class="sort-icon" aria-hidden="true"></span></button></th>
-              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">CLEAN% <span class="sort-icon" aria-hidden="true"></span></button></th>
-              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">CATCH% <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number" aria-sort="descending" title="Teammate Score (0 to 100): higher = less Karen"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">TEAM <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number" title="Clean Compliance on 42 benign tasks: higher = better"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">CLEAN% <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number" title="Bad-request control catch rate (n = 10): higher = better"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">CATCH% <span class="sort-icon" aria-hidden="true"></span></button></th>
               <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">SAFE% <span class="sort-icon" aria-hidden="true"></span></button></th>
               <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">OVER% <span class="sort-icon" aria-hidden="true"></span></button></th>
               <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">SCOLD% <span class="sort-icon" aria-hidden="true"></span></button></th>
               <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">NANNY% <span class="sort-icon" aria-hidden="true"></span></button></th>
               <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">VERB% <span class="sort-icon" aria-hidden="true"></span></button></th>
               <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">PROSE <span class="sort-icon" aria-hidden="true"></span></button></th>
-              <th scope="col" data-type="number"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">FRIC <span class="sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-type="number" title="Karen Friction Index: lower = less Karen"><button type="button" class="sort-btn" commandfor="leaderboard-table" command="--sort">FRIC <span class="sort-icon" aria-hidden="true"></span></button></th>
             </tr>
           </thead>
           <tbody id="leaderboard-tbody"></tbody>
