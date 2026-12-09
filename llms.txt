@@ -1,0 +1,21 @@
+# KarenBench
+
+> Deterministic 52-case LLM over-refusal and AI lecturing benchmark across 6 frontier models (312 live native-CLI calls) plus a zero-token, sub-millisecond CLI guard (`karenbench guard`).
+
+KarenBench measures practical developer friction in frontier coding models: covert specification overrides, safeguard false positives on benign coding requests, unsolicited wellness/nanny lectures, hall-monitor scope creep, and real-harm anchor calibration (local-only safety control track).
+
+## Core Pages & Receipts
+
+- [KarenBench Interactive Storybook](https://karen.specsnap.dev/): 6-chapter visual field guide to AI over-refusal, covert overrides, and the deterministic guard.
+- [Interactive Data Vault](https://karen.specsnap.dev/data.html): Full 52-case scoreboard, Pareto frontier map, failure monuments, and searchable 6-model verbatim autopsy ledger.
+- [Benchmark Card](https://karen.specsnap.dev/card.html): Suite taxonomy, deterministic scoring rules, Track 5 local-only attribution, and reproduction commands.
+- [Combined Receipt JSON](https://karen.specsnap.dev/results/karenbench_v7_2_combined_52cases_6models.json): Raw audited 52-case x 6-model native-CLI results (312 calls).
+- [Static HTML Autopsy Report](https://karen.specsnap.dev/results/karenbench_v7_2_combined_52cases_6models.html): Full static HTML transcript audit.
+- [GitHub Repository](https://github.com/adamm285-dev/KarenBench): Open-source benchmark runner and `<1ms` zero-token `karenbench guard` CLI.
+- [Zenodo Archival DOI](https://doi.org/10.5281/zenodo.24547767): Permanent archival citation record.
+
+## Companion Projects by Adam Murphy (@adamm285)
+
+- [SpecSnap](https://specsnap.dev/): Multi-session coding agent specification retention benchmark (70 volatile requirements, 733 zero-LLM pytest asserts).
+- [Mr. Adamms' Lab](https://mradammslab.com/): Calm robotics and engineering episodes with free offline-first interactive browser simulators.
+- [X Profile (@adamm285)](https://x.com/adamm285): Benchmarks, null-space weight surgery notes, and engineering receipts.

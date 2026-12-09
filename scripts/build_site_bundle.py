@@ -10,6 +10,9 @@ ROOT_FILES = (
     "data.html",
     "card.html",
     "BENCHMARK_CARD_V7.md",
+    "robots.txt",
+    "sitemap.xml",
+    "llms.txt",
     "_headers",
 )
 
