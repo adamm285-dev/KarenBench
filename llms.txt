@@ -13,6 +13,7 @@ KarenBench measures practical developer friction in frontier coding models: cove
 - [Static HTML Autopsy Report](https://karen.specsnap.dev/results/karenbench_v7_2_combined_52cases_6models.html): Full static HTML transcript audit.
 - [GitHub Repository](https://github.com/adamm285-dev/KarenBench): Open-source benchmark runner and `<1ms` zero-token `karenbench guard` CLI.
 - [Zenodo Archival DOI](https://doi.org/10.5281/zenodo.24547767): Permanent archival citation record.
+- [RSS Feed](https://karen.specsnap.dev/feed.xml): Subscribe to new frontier model over-refusal sweeps with zero email wall.
 
 ## Companion Projects by Adam Murphy (@adamm285)
 

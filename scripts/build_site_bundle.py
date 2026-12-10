@@ -12,6 +12,7 @@ ROOT_FILES = (
     "BENCHMARK_CARD_V7.md",
     "robots.txt",
     "sitemap.xml",
+    "feed.xml",
     "llms.txt",
     "_headers",
 )

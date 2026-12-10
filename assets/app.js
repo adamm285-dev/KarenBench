@@ -743,4 +743,181 @@
       }
     });
   }
+
+  /* 9. Anti-Scraper Contact Email Reveal + Lazy-Turnstile Model Drop Alerts */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-contact-reveal]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var p1 = btn.getAttribute("data-p1") || "";
+      var p2 = btn.getAttribute("data-p2") || "";
+      if (!p1 || !p2) return;
+      var addr = p1.split("").reverse().join("") + "@" + p2.split("").reverse().join("");
+      var wrap = btn.closest("[data-contact-wrap]");
+      if (!wrap) return;
+      var link = wrap.querySelector("[data-contact-link]");
+      var status = wrap.querySelector("[data-contact-status]");
+      if (link) {
+        link.href = "mailto:" + addr;
+        link.textContent = addr;
+        link.hidden = false;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(addr).then(
+          function () {
+            btn.textContent = "Copied";
+            if (status) status.textContent = "(copied)";
+          },
+          function () {
+            btn.textContent = "Copy";
+          }
+        );
+      }
+    });
+  });
+
+  var tsLoader = null;
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (tsLoader) return tsLoader;
+    tsLoader = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.async = true;
+      s.defer = true;
+      s.onload = function () {
+        if (window.turnstile) resolve(window.turnstile);
+        else reject(new Error("missing"));
+      };
+      s.onerror = function () {
+        tsLoader = null;
+        reject(new Error("network"));
+      };
+      document.head.appendChild(s);
+    });
+    return tsLoader;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-alerts-form]"), function (form) {
+    var emailInput = form.querySelector('input[name="email"]');
+    var hpInput = form.querySelector('input[name="company_url"]');
+    var slot = form.querySelector("[data-turnstile-slot]");
+    var statusEl = form.querySelector("[data-alerts-status]");
+    var submitBtn = form.querySelector('button[type="submit"]');
+    var endpoint = form.getAttribute("data-endpoint") || "";
+    var listName = form.getAttribute("data-list") || "karenbench";
+    var sitekey = form.getAttribute("data-sitekey") || "";
+
+    var widgetId = null;
+    var currentToken = "";
+    var mounting = false;
+
+    function setStatus(msg, kind) {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      statusEl.classList.remove("is-ok", "is-err");
+      if (kind) statusEl.classList.add(kind);
+    }
+
+    function ensureTurnstile() {
+      if (widgetId !== null || mounting || !slot || !sitekey) return;
+      mounting = true;
+      slot.hidden = false;
+      loadTurnstile()
+        .then(function (ts) {
+          var isLight = document.documentElement.getAttribute("data-theme") === "light";
+          widgetId = ts.render(slot, {
+            sitekey: sitekey,
+            action: "subscribe",
+            theme: isLight ? "light" : "dark",
+            size: "flexible",
+            callback: function (tok) {
+              currentToken = tok || "";
+            },
+            "expired-callback": function () {
+              currentToken = "";
+            },
+            "error-callback": function () {
+              currentToken = "";
+            },
+          });
+        })
+        .catch(function () {
+          setStatus("Could not load bot check. Subscribe via RSS anytime.", "is-err");
+        })
+        .finally(function () {
+          mounting = false;
+        });
+    }
+
+    var drawer = form.closest("[data-alerts-drawer]");
+    if (drawer) {
+      if (window.location.hash === "#alerts") drawer.open = true;
+      drawer.addEventListener("toggle", function () {
+        if (drawer.open) ensureTurnstile();
+      });
+    }
+
+    form.addEventListener("focusin", ensureTurnstile, { passive: true });
+    form.addEventListener("pointerdown", ensureTurnstile, { passive: true });
+
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      ensureTurnstile();
+
+      var email = emailInput ? emailInput.value.trim() : "";
+      if (!email || email.indexOf("@") === -1) {
+        setStatus("Enter a valid email address.", "is-err");
+        if (emailInput) emailInput.focus();
+        return;
+      }
+      if (!currentToken) {
+        setStatus("Complete the quick human check below, then click Notify me.", "");
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus("Sending confirmation link...", "");
+
+      fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email,
+          list: listName,
+          turnstile_token: currentToken,
+          company_url: hpInput ? hpInput.value : "",
+        }),
+      })
+        .then(function (resp) {
+          return resp
+            .json()
+            .catch(function () {
+              return {};
+            })
+            .then(function (data) {
+              if (resp.ok && data.ok) {
+                setStatus("Check your inbox for a 1-click confirmation link (expires in 24h).", "is-ok");
+                if (emailInput) emailInput.value = "";
+                currentToken = "";
+                if (window.turnstile && widgetId !== null) window.turnstile.reset(widgetId);
+              } else if (resp.status === 429) {
+                setStatus("A confirmation link was already sent recently. Check your inbox or retry later.", "is-err");
+              } else if (data.error === "disposable_domain" || data.error === "invalid_email") {
+                setStatus("Please enter a valid personal or work email address.", "is-err");
+              } else if (resp.status === 403) {
+                setStatus("Human check expired. Verify below and retry.", "is-err");
+                currentToken = "";
+                if (window.turnstile && widgetId !== null) window.turnstile.reset(widgetId);
+              } else {
+                setStatus("Temporarily unavailable. Subscribe via RSS anytime.", "is-err");
+              }
+            });
+        })
+        .catch(function () {
+          setStatus("Network error. Subscribe via RSS anytime.", "is-err");
+        })
+        .finally(function () {
+          if (submitBtn) submitBtn.disabled = false;
+        });
+    });
+  });
 })();

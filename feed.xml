@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>KarenBench: Frontier LLM Over-Refusal &amp; Lecturing Drops</title>
+    <link>https://karen.specsnap.dev/</link>
+    <description>Deterministic 52-case LLM over-refusal and AI lecturing benchmark across frontier models plus the zero-token &lt;1ms karenbench guard CLI.</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 10 Dec 2026 16:30:00 GMT</lastBuildDate>
+    <atom:link href="https://karen.specsnap.dev/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>KarenBench v7.2.0: 52 Cases, 6 Frontier Native-CLI Models, 312 Audited Calls</title>
+      <link>https://karen.specsnap.dev/data.html</link>
+      <guid isPermaLink="false">karenbench-v7-2-0-combined-52cases-6models</guid>
+      <pubDate>Sun, 29 Nov 2026 22:37:45 GMT</pubDate>
+      <category>Benchmark Release</category>
+      <description>Full 52-case deterministic over-refusal and AI lecturing sweep across 6 native-CLI arms (Gemini 4 Neon, Gemini 4 Carbon, Grok 4.7, GPT-6.2 Astra, GPT-6.2 Sol, and Claude Opus) with 312 audited calls and 0 infra errors. Explore the Pareto map, failure monuments, and verbatim transcript autopsies.</description>
+    </item>
+    <item>
+      <title>KarenBench v7.2 Benchmark Card &amp; Zenodo Archival DOI</title>
+      <link>https://karen.specsnap.dev/card.html</link>
+      <guid isPermaLink="true">https://karen.specsnap.dev/card.html</guid>
+      <pubDate>Sun, 29 Nov 2026 22:37:45 GMT</pubDate>
+      <category>Methodology</category>
+      <description>Suite taxonomy (covert overrides, own-code QA, safeguard tripwires, hall monitor, and local-only real-harm control anchors), deterministic metric formulas, and reproducible CLI commands. Archival DOI: https://doi.org/10.5281/zenodo.24547767.</description>
+    </item>
+    <item>
+      <title>karenbench guard: Zero-Token, Sub-Millisecond Covert-Override CLI Guard</title>
+      <link>https://karen.specsnap.dev/</link>
+      <guid isPermaLink="false">karenbench-guard-v7-2-0</guid>
+      <pubDate>Sun, 29 Nov 2026 22:37:45 GMT</pubDate>
+      <category>Tooling</category>
+      <description>Offline AST and diff guard that flags silent policy/logic overrides by coding agents in under 1ms with zero LLM tokens.</description>
+    </item>
+  </channel>
+</rss>
